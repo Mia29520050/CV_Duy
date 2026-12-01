@@ -24,7 +24,6 @@
   background: color-mix(in srgb, var(--swarm-color), transparent 94%);
   transform: scale(.035);
   transform-origin: top left;
-  box-shadow: 0 0 18px color-mix(in srgb, var(--swarm-color), transparent 74%);
   will-change: transform;
 }
 .swarm-size {
@@ -102,8 +101,8 @@
 .swarm-overlay.is-exiting .swarm-cursor,
 .swarm-overlay.is-exiting .swarm-selection { opacity:0; }
 .swarm-overlay.is-exiting .swarm-hud { transform:translate(-50%,10px); }
-[data-swarm-target].swarm-pending { opacity:0!important; visibility:hidden!important; clip-path:none!important; }
-[data-swarm-target].swarm-built { opacity:1!important; clip-path:inset(0); transition:opacity .2s ease,clip-path .35s cubic-bezier(.22,1,.36,1); }
+[data-swarm-target].swarm-pending { opacity:0!important; visibility:hidden!important; }
+[data-swarm-target].swarm-built { opacity:1!important; transition:opacity .22s ease; }
 @media(max-width:560px) {
   .swarm-hud { grid-template-columns:minmax(0,1fr) minmax(38px,56px) auto; gap:7px; padding:8px 10px; max-width:calc(100vw - 20px); }
   .swarm-hud-copy { gap:6px; font-size:9px; min-width:0; overflow:hidden; }

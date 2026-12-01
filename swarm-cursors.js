@@ -45,7 +45,7 @@
   let idleTimer;
   let exitTimer;
   let scrollTimer;
-  let frameSyncRaf = 0;
+  let scrollSyncRaf = 0;
   let revealObserver;
   let langObserver;
   const activeAnimations = new Set();
@@ -169,8 +169,8 @@
   function cleanupListeners() {
     clearTimeout(idleTimer);
     clearTimeout(scrollTimer);
-    window.cancelAnimationFrame(frameSyncRaf);
-    frameSyncRaf = 0;
+    window.cancelAnimationFrame(scrollSyncRaf);
+    scrollSyncRaf = 0;
     window.removeEventListener("scroll", onScroll);
     document.removeEventListener("keydown", onKeydown);
     window.removeEventListener("resize", onScroll);
@@ -199,8 +199,8 @@
     }, 420);
   }
 
-  function positionFrameAndCursor(frame, element, agent) {
-    const { rect, minTop, x, y } = getAnchorForElement(element);
+  function applyFrameAndCursor(frame, agent, anchor) {
+    const { rect, minTop, x, y } = anchor;
     if (rect.bottom <= minTop + 2 || rect.top >= innerHeight) {
       frame.style.display = "none";
     } else {
@@ -216,36 +216,28 @@
   }
 
   function syncActiveFrames() {
+    if (!activeFrames.size) return;
+    // Batch all DOM reads before any style writes to avoid layout thrashing.
+    const updates = [];
     activeFrames.forEach(({ element, agent }, frame) => {
-      positionFrameAndCursor(frame, element, agent);
+      updates.push({ frame, agent, anchor: getAnchorForElement(element) });
     });
-  }
-
-  function ensureFrameSyncLoop() {
-    if (frameSyncRaf || !activeFrames.size || complete) return;
-    function tick() {
-      syncActiveFrames();
-      if (activeFrames.size && !complete) {
-        frameSyncRaf = window.requestAnimationFrame(tick);
-      } else {
-        frameSyncRaf = 0;
-      }
-    }
-    frameSyncRaf = window.requestAnimationFrame(tick);
+    updates.forEach(({ frame, agent, anchor }) => {
+      applyFrameAndCursor(frame, agent, anchor);
+    });
   }
 
   async function buildTarget(agent, element) {
     await moveCursor(agent, element);
     if (complete) return;
-    const rect = element.getBoundingClientRect();
+    const anchor = getAnchorForElement(element);
     const frame = document.createElement("div");
     frame.className = "swarm-selection";
     frame.style.setProperty("--swarm-color", agent.color);
-    frame.innerHTML = `<span class="swarm-size">${Math.round(rect.width)} × ${Math.round(rect.height)}</span>`;
-    positionFrameAndCursor(frame, element, agent);
+    frame.innerHTML = `<span class="swarm-size">${Math.round(anchor.rect.width)} × ${Math.round(anchor.rect.height)}</span>`;
+    applyFrameAndCursor(frame, agent, anchor);
     frameLayer.appendChild(frame);
     activeFrames.set(frame, { element, agent });
-    ensureFrameSyncLoop();
     await runAnimation(frame, [{ transform: "scale(.035)" }, { transform: "scale(1)" }], {
       duration: 190, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards"
     });
@@ -321,8 +313,13 @@
   }
 
   function onScroll() {
-    syncActiveFrames();
-    revealPassedPending();
+    if (!scrollSyncRaf) {
+      scrollSyncRaf = window.requestAnimationFrame(() => {
+        scrollSyncRaf = 0;
+        syncActiveFrames();
+        revealPassedPending();
+      });
+    }
     clearTimeout(scrollTimer);
     scrollTimer = window.setTimeout(runVisible, 40);
   }
