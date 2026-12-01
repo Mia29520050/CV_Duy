@@ -1,5 +1,21 @@
 (() => {
   const overlay = document.getElementById("swarm-overlay");
+  // Build the introduction in smaller pieces so scrolling visibly continues
+  // the same effect through its heading, copy, specs, and availability line.
+  const overviewTargets = document.querySelectorAll(
+    "#overview > .section-label, #overview .section-main > *, #overview .quick-spec > *"
+  );
+  overviewTargets.forEach((element, index) => {
+    if (!element.hasAttribute("data-swarm-target")) {
+      element.setAttribute("data-swarm-target", `overview-${index + 1}`);
+    }
+  });
+  // Target direct content blocks in later sections to avoid nested hiding.
+  document.querySelectorAll("main > section:not(.hero):not(#overview) > *, .site-footer > *").forEach((element, index) => {
+    if (!element.hasAttribute("data-swarm-target")) {
+      element.setAttribute("data-swarm-target", `scroll-${index + 1}`);
+    }
+  });
   const targets = Array.from(document.querySelectorAll("[data-swarm-target]"));
   if (!overlay || !targets.length) return;
 
@@ -26,8 +42,11 @@
   const pending = [...targets];
   let builtCount = 0;
   let running = false;
+  let rerunRequested = false;
   let complete = false;
   let idleTimer;
+  let exitTimer;
+  let revealObserver;
   const activeAnimations = new Set();
   const svgMarkup = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2.5 21 16l-7.1 1.2-3.4 7.2L3 2.5Z" fill="currentColor" stroke="#10131d" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 
@@ -82,7 +101,8 @@
 
   function finishSection() {
     overlay.classList.add("is-exiting");
-    window.setTimeout(() => {
+    clearTimeout(exitTimer);
+    exitTimer = window.setTimeout(() => {
       overlay.hidden = true;
       overlay.classList.remove("is-exiting");
       cursorLayer.replaceChildren();
@@ -103,22 +123,28 @@
     frame.style.height = `${rect.height}px`;
     frame.innerHTML = `<span class="swarm-size">${Math.round(rect.width)} × ${Math.round(rect.height)}</span>`;
     frameLayer.appendChild(frame);
-    element.classList.remove("swarm-pending");
-    element.classList.add("swarm-built");
     await runAnimation(frame, [{ transform: "scale(.035)" }, { transform: "scale(1)" }], {
       duration: 300, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards"
     });
     frame.remove();
+    // Reveal only after the selection frame is gone, so it cannot cover text.
+    element.classList.remove("swarm-pending");
+    element.classList.add("swarm-built");
     builtCount += 1;
     updateProgress();
   }
 
   async function runVisible() {
-    if (running || complete) return;
+    if (complete) return;
+    if (running) {
+      rerunRequested = true;
+      return;
+    }
     const batch = visiblePending();
     if (!batch.length) return;
     running = true;
     clearTimeout(idleTimer);
+    clearTimeout(exitTimer);
     overlay.hidden = false;
     overlay.classList.remove("is-exiting");
     statusText.textContent = copy.title;
@@ -138,6 +164,10 @@
     if (complete) return;
     statusText.textContent = copy.done;
     finishSection();
+    if (rerunRequested) {
+      rerunRequested = false;
+      window.setTimeout(runVisible, 440);
+    }
   }
 
   function revealEverything() {
@@ -153,6 +183,7 @@
     window.removeEventListener("scroll", onScroll);
     document.removeEventListener("keydown", onKeydown);
     window.removeEventListener("resize", onScroll);
+    revealObserver?.disconnect();
   }
 
   let scrollTimer;
@@ -173,6 +204,14 @@
   document.addEventListener("keydown", onKeydown);
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
+  if ("IntersectionObserver" in window) {
+    revealObserver = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting && pending.includes(entry.target))) {
+        runVisible();
+      }
+    }, { rootMargin: "0px 0px 32px 0px", threshold: 0 });
+    targets.forEach((element) => revealObserver.observe(element));
+  }
   runVisible();
   idleTimer = window.setTimeout(revealEverything, 60000);
 })();
