@@ -27,36 +27,46 @@ html[data-theme="dark"] {
   --night-line: #3a4053;
 }
 
-.brand { gap: 13px; letter-spacing: 0; }
+.brand { gap: 12px; letter-spacing: 0; text-decoration: none; }
 .brand-mark {
   position: relative;
   flex: 0 0 42px;
   width: 42px;
   height: 42px;
   overflow: hidden;
-  border: 1px solid #ffffff20;
-  border-radius: 13px 6px 13px 6px;
-  background: #252e4a !important;
-  color: #f5f6fb !important;
-  transform: rotate(-4deg);
-  box-shadow: 0 5px 13px #18213d24;
+  border: 1px solid rgba(255, 255, 255, .26);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #2b3c6b 0%, #1c243c 58%, #151a2b 100%) !important;
+  color: #f7f9ff !important;
+  transform: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 6px 16px rgba(27, 36, 68, .24);
+  transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease;
 }
-.brand-mark svg { width: 27px; height: 27px; stroke-width: 3.1; }
-.brand-mark::after {
+.brand:hover .brand-mark {
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), 0 10px 22px rgba(64, 93, 168, .32);
+}
+.brand-mark::before {
   position: absolute;
-  right: 7px;
-  bottom: 6px;
-  width: 5px;
-  height: 5px;
-  border: 1px solid #252e4a;
-  border-radius: 50%;
-  background: #a8baff;
+  inset: 0;
+  background: radial-gradient(circle at 22% 18%, rgba(168, 186, 255, .28), transparent 58%);
   content: "";
+  pointer-events: none;
 }
-.brand-name { display: flex; flex-direction: column; gap: 2px; line-height: 1.2; }
-.brand-name strong { color: var(--ink); font-size: 12px; font-weight: 800; letter-spacing: .035em; }
-.brand-name small { margin: 0; font-size: 8px; letter-spacing: .16em; }
-.brand-name small i { color: var(--accent); }
+.brand-mark svg { position: relative; z-index: 1; width: 28px; height: 28px; stroke-width: 2.8; }
+.brand-mark::after {
+  display: none;
+}
+.brand-name { display: flex; flex-direction: column; gap: 2px; line-height: 1.15; }
+.brand-name strong { color: var(--ink); font-size: 13px; font-weight: 800; letter-spacing: -.015em; }
+.brand-dot { font-style: normal; color: var(--accent); margin-left: 1px; }
+.brand-name small { margin: 0; color: var(--muted); font-size: 8.5px; font-weight: 700; letter-spacing: .16em; }
+.brand-name small i { font-style: normal; color: var(--accent); padding: 0 3px; }
+html[data-theme="dark"] .brand-mark {
+  border-color: rgba(168, 186, 255, .32);
+  background: linear-gradient(145deg, #32467c 0%, #1d2640 60%, #14192a 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 8px 20px rgba(0, 0, 0, .42);
+}
 
 .contact-section {
   background: linear-gradient(120deg, #171c2d 0%, #222b44 65%, #293653 100%);
