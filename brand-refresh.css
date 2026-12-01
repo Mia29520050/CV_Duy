@@ -58,11 +58,29 @@ html[data-theme="dark"] {
 .brand-name small { margin: 0; font-size: 8px; letter-spacing: .16em; }
 .brand-name small i { color: var(--accent); }
 
+.contact-section {
+  background: linear-gradient(120deg, #171c2d 0%, #222b44 65%, #293653 100%);
+}
+.hero-card.hero-tech-card {
+  background: #1b2030;
+  box-shadow: 15px 15px 0 var(--accent-soft);
+}
+.tech-artboard {
+  background: radial-gradient(circle at 50% 46%, #354365 0, #20283c 48%, #191f30 78%);
+}
+.art-grid { background-image: linear-gradient(#d1dcff12 1px, transparent 1px), linear-gradient(90deg,#d1dcff12 1px,transparent 1px); }
+.art-orbit { border-color: #a8baff45; }
+.orbit-b { border-color: #d6af6145; }
+.art-core {
+  border-color: #a8baff77;
+  background: linear-gradient(145deg,#536995,#293752);
+  box-shadow: 0 0 36px #7997db38,inset 0 0 24px #ffffff0c;
+}
+.art-chip { border-color: #d9e2ff40; background: #252e45; }
+.tech-card-copy .micro-label { color: #b7c7ff; }
+
 html[data-theme="dark"] .hero {
   background: radial-gradient(ellipse at 82% 48%, #27314d 0, transparent 40%), linear-gradient(135deg, #171b28, transparent 60%);
-}
-html[data-theme="dark"] .contact-section {
-  background: linear-gradient(120deg, #171c2d 0%, #222b44 65%, #293653 100%);
 }
 html[data-theme="dark"] .hero-card.hero-tech-card {
   background: #1b2030;
