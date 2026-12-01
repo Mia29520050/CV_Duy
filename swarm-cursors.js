@@ -48,6 +48,7 @@
   let exitTimer;
   let revealObserver;
   const activeAnimations = new Set();
+  const activeFrames = new Map();
   const svgMarkup = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2.5 21 16l-7.1 1.2-3.4 7.2L3 2.5Z" fill="currentColor" stroke="#10131d" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 
   function visiblePending() {
@@ -110,10 +111,24 @@
     }, 420);
   }
 
+  function syncActiveFrames() {
+    activeFrames.forEach(({ element, agent }, frame) => {
+      const rect = element.getBoundingClientRect();
+      frame.style.left = `${rect.left}px`;
+      frame.style.top = `${rect.top}px`;
+      frame.style.width = `${rect.width}px`;
+      frame.style.height = `${rect.height}px`;
+      placeCursor(agent, Math.max(4, Math.min(rect.left, innerWidth - 30)), Math.max(4, Math.min(rect.top, innerHeight - 30)));
+    });
+  }
+
   async function buildTarget(agent, element) {
-    const rect = element.getBoundingClientRect();
+    let rect = element.getBoundingClientRect();
     await moveCursor(agent, Math.max(4, Math.min(rect.left, innerWidth - 30)), Math.max(4, Math.min(rect.top, innerHeight - 30)));
     if (complete) return;
+    // Re-read after cursor travel because the user may have scrolled meanwhile.
+    rect = element.getBoundingClientRect();
+    placeCursor(agent, Math.max(4, Math.min(rect.left, innerWidth - 30)), Math.max(4, Math.min(rect.top, innerHeight - 30)));
     const frame = document.createElement("div");
     frame.className = "swarm-selection";
     frame.style.setProperty("--swarm-color", agent.color);
@@ -123,10 +138,13 @@
     frame.style.height = `${rect.height}px`;
     frame.innerHTML = `<span class="swarm-size">${Math.round(rect.width)} × ${Math.round(rect.height)}</span>`;
     frameLayer.appendChild(frame);
+    activeFrames.set(frame, { element, agent });
     await runAnimation(frame, [{ transform: "scale(.035)" }, { transform: "scale(1)" }], {
       duration: 300, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards"
     });
+    activeFrames.delete(frame);
     frame.remove();
+    if (complete) return;
     // Reveal only after the selection frame is gone, so it cannot cover text.
     element.classList.remove("swarm-pending");
     element.classList.add("swarm-built");
@@ -160,6 +178,7 @@
     }));
     cursorLayer.replaceChildren();
     frameLayer.replaceChildren();
+    activeFrames.clear();
     running = false;
     if (complete) return;
     statusText.textContent = copy.done;
@@ -180,6 +199,7 @@
     document.documentElement.classList.remove("swarm-running");
     cursorLayer.replaceChildren();
     frameLayer.replaceChildren();
+    activeFrames.clear();
     window.removeEventListener("scroll", onScroll);
     document.removeEventListener("keydown", onKeydown);
     window.removeEventListener("resize", onScroll);
@@ -188,6 +208,7 @@
 
   let scrollTimer;
   function onScroll() {
+    syncActiveFrames();
     clearTimeout(scrollTimer);
     scrollTimer = window.setTimeout(runVisible, 90);
   }
