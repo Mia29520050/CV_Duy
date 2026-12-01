@@ -77,7 +77,7 @@ html[data-theme="dark"] .brand-mark {
 }
 .hero-portrait {
   position: relative;
-  height: 255px;
+  height: clamp(240px, 21vw, 315px);
   margin-top: 14px;
   overflow: hidden;
   border-radius: 10px;

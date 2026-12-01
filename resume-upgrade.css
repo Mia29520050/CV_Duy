@@ -129,8 +129,10 @@ html[data-theme="dark"] .footer-school img{border-color:#46574b;box-shadow:0 8px
 
 /* iOS frosted glass navigation bar & active scrollspy pill */
 html,body{overflow-x:clip}
-.page-frame{width:100%;max-width:1440px;padding:0 clamp(14px,4vw,68px)}
-.hero,.section,.contact-section,.site-footer{padding-left:clamp(14px,4.5vw,8%);padding-right:clamp(14px,4.5vw,8%)}
+.page-frame{width:100%;max-width:1760px;padding:0 clamp(14px,2.8vw,44px)}
+.hero,.section,.contact-section,.site-footer{padding-left:clamp(12px,2.8vw,48px);padding-right:clamp(12px,2.8vw,48px)}
+.hero-copy{max-width:min(720px,100%)}
+.hero-card.hero-tech-card{max-width:clamp(305px,24vw,380px)}
 .hero-meta{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}
 .site-header{background:color-mix(in oklab,var(--paper),transparent 36%);backdrop-filter:blur(22px) saturate(185%);-webkit-backdrop-filter:blur(22px) saturate(185%)}
 html[data-theme="dark"] .site-header{background:color-mix(in oklab,var(--paper),transparent 34%)}
