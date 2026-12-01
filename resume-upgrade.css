@@ -145,3 +145,33 @@ html[data-theme="dark"] .site-header nav a:is(.target-current,[aria-current="tru
 html[data-theme="dark"] .control-button{border-color:rgba(255,255,255,.2);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 16px rgba(0,0,0,.32)}
 @media(max-width:1120px){.site-header{gap:14px}.site-header nav{gap:2px}.site-header nav a{padding:7px 9px;font-size:10px}.hero{gap:clamp(28px,5vw,64px)}.two-column{gap:clamp(28px,5vw,64px)}}
 @media(max-width:960px){.site-header{height:auto;min-height:72px;flex-wrap:wrap;padding:10px 0}.site-header nav{order:3;width:100%;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.site-header nav::-webkit-scrollbar{display:none}.hero{grid-template-columns:1fr;gap:36px;padding-top:52px;padding-bottom:52px}.hero-card.hero-tech-card{justify-self:center}.two-column{grid-template-columns:1fr;gap:30px}.featured-project{grid-template-columns:1fr;gap:24px}}
+
+/* Comfortable reading typography scale */
+body{font-size:16px}
+.site-header nav a{font-size:11.5px}
+.eyebrow,.micro-label,.section-label,.project-index,.section-count,.skill-level,.exp-date{font-size:10.5px}
+.hero-intro{font-size:clamp(15.5px,1.15vw,18px)}
+.button,.text-link{font-size:13px}
+.hero-meta>div>span{font-size:10px}
+.hero-meta strong{font-size:13px}
+.tech-card-copy h2{font-size:22px}
+.tech-card-copy>p{font-size:11.5px}
+.tech-card-footer{font-size:8.5px}
+.section-main>p:not(.micro-label){font-size:15.5px}
+.quick-spec b{font-size:14px}
+.quick-spec p{font-size:13px}
+.quick-spec-cta>b{font-size:12px}
+.experience-intro>p{font-size:13.5px}
+.experience-row h3{font-size:24px}
+.experience-row p:not(.micro-label),.experience-detail>p:not(.micro-label){font-size:14px}
+.exp-links a{font-size:12px}
+.spec-row b,.spec-row>span:nth-child(2){font-size:13px}
+.project-copy>p,.small-project>p{font-size:14px}
+.tech-list{font-size:11px}
+.contact-content>p:not(.micro-label){font-size:14px}
+.button.light{font-size:13px}
+.social-links>a{font-size:14px}
+.social-links small{font-size:11px}
+.footer-identity p,.footer-column a,.footer-heading,.footer-school span,.footer-bottom{font-size:11px}
+@media(max-width:1120px){.site-header nav a{font-size:10.5px}}
+@media(max-width:720px){.site-header nav a{font-size:10px}.experience-detail h3{font-size:19px}.experience-detail>p:not(.micro-label),.project-copy>p,.small-project>p{font-size:13px}.quick-spec-cta>b{font-size:11.5px}.footer-bottom{font-size:9.5px}}
