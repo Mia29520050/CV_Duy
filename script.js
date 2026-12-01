@@ -66,3 +66,60 @@ themeButton.addEventListener("click", () => applyTheme(root.dataset.theme === "l
 applyLanguage(localStorage.getItem("duy-portfolio-language") || "vi");
 applyTheme(localStorage.getItem("duy-portfolio-theme") || "light");
 document.getElementById("year").textContent = new Date().getFullYear();
+
+(() => {
+  const nav = document.querySelector(".site-header nav");
+  if (!nav) return;
+  const links = Array.from(nav.querySelectorAll("a"));
+  const header = document.querySelector(".site-header");
+  const tracked = [
+    { target: document.querySelector(".hero"), link: nav.querySelector(".home-link") },
+    ...links
+      .filter((link) => link.getAttribute("href")?.startsWith("#"))
+      .map((link) => ({ target: document.querySelector(link.getAttribute("href")), link }))
+  ].filter((item) => item.target && item.link);
+  if (!tracked.length) return;
+
+  let ticking = false;
+  function setActiveLink(activeLink) {
+    links.forEach((link) => {
+      const isActive = link === activeLink;
+      link.classList.toggle("target-current", isActive);
+      link.setAttribute("aria-current", isActive ? "true" : "false");
+    });
+  }
+
+  function updateActiveNav() {
+    ticking = false;
+    const headerHeight = header ? header.getBoundingClientRect().height : 80;
+    const referenceY = Math.max(headerHeight + 48, window.innerHeight * 0.28);
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+    let current = tracked[0];
+    if (atBottom) {
+      current = tracked[tracked.length - 1];
+    } else {
+      for (const item of tracked) {
+        if (item.target.getBoundingClientRect().top <= referenceY) {
+          current = item;
+        }
+      }
+    }
+    setActiveLink(current.link);
+  }
+
+  function requestUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateActiveNav);
+    }
+  }
+
+  links.forEach((link) => {
+    link.addEventListener("click", () => setActiveLink(link));
+  });
+  window.addEventListener("scroll", requestUpdate, { passive: true });
+  window.addEventListener("scrollend", updateActiveNav, { passive: true });
+  window.addEventListener("resize", requestUpdate, { passive: true });
+  window.addEventListener("hashchange", updateActiveNav);
+  updateActiveNav();
+})();
