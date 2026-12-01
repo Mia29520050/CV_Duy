@@ -100,7 +100,6 @@ html[data-theme="dark"] .contact-section{background:linear-gradient(120deg,#1623
 html[data-theme="dark"] .hero{background:radial-gradient(ellipse at 82% 48%,#253a30 0,transparent 40%),linear-gradient(135deg,#151e19,transparent 60%)}
 @media(max-width:950px){.hero{min-height:590px}}
 @media(max-width:720px){.hero{min-height:0;padding:49px 3% 54px;gap:32px}.hero:before{right:-16%;top:44%;width:390px}}
-.site-header nav a.home-link{background:var(--accent-soft);color:var(--accent);font-weight:750}
 .hero-card.hero-tech-card{position:relative;z-index:1;justify-self:center;align-self:center;width:min(100%,380px);max-width:380px;min-height:0;padding:19px;background:#17231e;color:#edf3ee;box-shadow:15px 15px 0 var(--accent-soft);transform:rotate(1deg);border-radius:3px}
 .tech-card-header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#c2d0c7;font:700 8px var(--sans);letter-spacing:.12em}
 .tech-card-header>span:nth-child(2){margin-right:auto;padding-left:10px}.tech-card-header b{color:#76b195}
