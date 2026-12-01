@@ -1,0 +1,99 @@
+:root {
+  --paper: #f5f6fa;
+  --surface: #ffffff;
+  --ink: #1b2030;
+  --muted: #697184;
+  --line: #dce1eb;
+  --accent: #405da8;
+  --accent-soft: #e8edf8;
+  --night: #1d2231;
+  --night-text: #f0f2f8;
+  --night-muted: #b7bfd1;
+  --night-line: #3b4358;
+  --gold: #d6af61;
+}
+
+html[data-theme="dark"] {
+  --paper: #11131b;
+  --surface: #191c27;
+  --ink: #eff1f7;
+  --muted: #a8aec0;
+  --line: #34394a;
+  --accent: #a8baff;
+  --accent-soft: #272e45;
+  --night: #1a1e2b;
+  --night-text: #eff1f7;
+  --night-muted: #b9bfd0;
+  --night-line: #3a4053;
+}
+
+.brand { gap: 13px; letter-spacing: 0; }
+.brand-mark {
+  position: relative;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border: 1px solid #ffffff20;
+  border-radius: 13px 6px 13px 6px;
+  background: #252e4a !important;
+  color: #f5f6fb !important;
+  transform: rotate(-4deg);
+  box-shadow: 0 5px 13px #18213d24;
+}
+.brand-mark svg { width: 27px; height: 27px; stroke-width: 3.1; }
+.brand-mark::after {
+  position: absolute;
+  right: 7px;
+  bottom: 6px;
+  width: 5px;
+  height: 5px;
+  border: 1px solid #252e4a;
+  border-radius: 50%;
+  background: #a8baff;
+  content: "";
+}
+.brand-name { display: flex; flex-direction: column; gap: 2px; line-height: 1.2; }
+.brand-name strong { color: var(--ink); font-size: 12px; font-weight: 800; letter-spacing: .035em; }
+.brand-name small { margin: 0; font-size: 8px; letter-spacing: .16em; }
+.brand-name small i { color: var(--accent); }
+
+html[data-theme="dark"] .hero {
+  background: radial-gradient(ellipse at 82% 48%, #27314d 0, transparent 40%), linear-gradient(135deg, #171b28, transparent 60%);
+}
+html[data-theme="dark"] .contact-section {
+  background: linear-gradient(120deg, #171c2d 0%, #222b44 65%, #293653 100%);
+}
+html[data-theme="dark"] .hero-card.hero-tech-card {
+  background: #1b2030;
+  box-shadow: 15px 15px 0 #272e45;
+}
+html[data-theme="dark"] .tech-artboard {
+  background: radial-gradient(circle at 50% 46%, #354365 0, #20283c 48%, #191f30 78%);
+}
+html[data-theme="dark"] .art-grid { background-image: linear-gradient(#d1dcff12 1px, transparent 1px), linear-gradient(90deg,#d1dcff12 1px,transparent 1px); }
+html[data-theme="dark"] .art-orbit { border-color: #a8baff45; }
+html[data-theme="dark"] .orbit-b { border-color: #d6af6145; }
+html[data-theme="dark"] .art-core {
+  border-color: #a8baff77;
+  background: linear-gradient(145deg,#536995,#293752);
+  box-shadow: 0 0 36px #7997db38,inset 0 0 24px #ffffff0c;
+}
+html[data-theme="dark"] .art-chip { border-color: #d9e2ff40; background: #252e45; }
+html[data-theme="dark"] .tech-card-copy .micro-label { color: #b7c7ff; }
+
+html[data-theme="dark"] .site-footer { background: #151822; }
+html[data-theme="dark"] .footer-school img {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  filter: grayscale(1) invert(1) contrast(1.7);
+  mix-blend-mode: screen;
+}
+
+@media (max-width: 720px) {
+  .brand-mark { flex-basis: 38px; width: 38px; height: 38px; }
+  .brand-name strong { font-size: 11px; }
+}
