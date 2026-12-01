@@ -122,7 +122,7 @@
   function moveCursor(agent, element) {
     const startX = agent.x;
     const startY = agent.y;
-    const duration = 320 + Math.random() * 110;
+    const duration = 150 + Math.random() * 65;
     const startTime = performance.now();
     return new Promise((resolve) => {
       function step(now) {
@@ -247,7 +247,7 @@
     activeFrames.set(frame, { element, agent });
     ensureFrameSyncLoop();
     await runAnimation(frame, [{ transform: "scale(.035)" }, { transform: "scale(1)" }], {
-      duration: 300, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards"
+      duration: 190, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards"
     });
     activeFrames.delete(frame);
     frame.remove();
