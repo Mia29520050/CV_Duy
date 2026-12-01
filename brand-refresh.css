@@ -78,6 +78,13 @@ html[data-theme="dark"] {
 }
 .art-chip { border-color: #d9e2ff40; background: #252e45; }
 .tech-card-copy .micro-label { color: #b7c7ff; }
+html[data-theme="dark"] .contact-section {
+  background: linear-gradient(120deg, #171c2d 0%, #222b44 65%, #293653 100%);
+}
+.status-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
 
 html[data-theme="dark"] .hero {
   background: radial-gradient(ellipse at 82% 48%, #27314d 0, transparent 40%), linear-gradient(135deg, #171b28, transparent 60%);
