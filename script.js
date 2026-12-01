@@ -115,7 +115,21 @@ document.getElementById("year").textContent = new Date().getFullYear();
   }
 
   links.forEach((link) => {
-    link.addEventListener("click", () => setActiveLink(link));
+    link.addEventListener("click", (event) => {
+      if (link.classList.contains("home-link") || link.getAttribute("href") === "#top") {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (history.replaceState) history.replaceState(null, "", "#top");
+      }
+      setActiveLink(link);
+    });
+  });
+  document.querySelectorAll('.brand[href="#top"], .footer-bottom a[href="#top"]').forEach((anchor) => {
+    anchor.addEventListener("click", (event) => {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (history.replaceState) history.replaceState(null, "", "#top");
+    });
   });
   window.addEventListener("scroll", requestUpdate, { passive: true });
   window.addEventListener("scrollend", updateActiveNav, { passive: true });
