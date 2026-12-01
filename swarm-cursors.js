@@ -1,7 +1,10 @@
 (() => {
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const overlay = document.getElementById("swarm-overlay");
-  if (!overlay || reducedMotion) return;
+  const targets = Array.from(document.querySelectorAll("[data-swarm-target]"));
+  if (!overlay || !targets.length) return;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion) return;
 
   const cursorLayer = overlay.querySelector(".swarm-cursor-layer");
   const frameLayer = overlay.querySelector(".swarm-frame-layer");
@@ -12,29 +15,28 @@
   const skipButton = document.getElementById("swarm-skip");
   const language = document.documentElement.lang === "en" ? "en" : "vi";
   const copy = language === "en"
-    ? { title: "Rebuilding your profile", skip: "Skip", done: "Profile ready" }
-    : { title: "Đang dựng hồ sơ", skip: "Bỏ qua", done: "Hồ sơ đã sẵn sàng" };
+    ? { title: "Rebuilding this section", done: "Section ready", skip: "Skip" }
+    : { title: "Đang dựng phần đang xem", done: "Phần này đã sẵn sàng", skip: "Bỏ qua" };
   const agents = [
     { name: "Duy", color: "#a8baff" },
     { name: "UI", color: "#f0b86d" },
     { name: "Dev", color: "#f49ac2" },
     { name: "QA", color: "#7bd6ce" }
   ];
-  const targets = Array.from(document.querySelectorAll("[data-swarm-target]"))
-    .map((element) => ({ element, rect: element.getBoundingClientRect() }))
-    .filter(({ rect }) => rect.width > 12 && rect.height > 8 && rect.bottom > 0 && rect.top < window.innerHeight)
-    .sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);
-
-  if (!targets.length) return;
-
-  let complete = false;
-  let finishedCount = 0;
-  const activeAnimations = new Set();
   const pending = [...targets];
-  const nodes = [];
-  const frames = [];
-  let fallbackTimer;
+  let builtCount = 0;
+  let running = false;
+  let complete = false;
+  let idleTimer;
+  const activeAnimations = new Set();
   const svgMarkup = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2.5 21 16l-7.1 1.2-3.4 7.2L3 2.5Z" fill="currentColor" stroke="#10131d" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+
+  function visiblePending() {
+    return pending.filter((element) => {
+      const rect = element.getBoundingClientRect();
+      return rect.width > 12 && rect.height > 8 && rect.bottom > 12 && rect.top < innerHeight - 12;
+    });
+  }
 
   function runAnimation(element, keyframes, options) {
     const animation = element.animate(keyframes, options);
@@ -48,50 +50,21 @@
     agent.node.style.transform = `translate3d(${x}px,${y}px,0)`;
   }
 
-  async function moveCursor(agent, x, y, duration) {
-    const start = `translate3d(${agent.x}px,${agent.y}px,0)`;
-    const end = `translate3d(${x}px,${y}px,0)`;
-    await runAnimation(agent.node, [{ transform: start }, { transform: end }], {
-      duration, easing: "cubic-bezier(.18,.8,.25,1)", fill: "forwards"
+  async function moveCursor(agent, x, y) {
+    const from = `translate3d(${agent.x}px,${agent.y}px,0)`;
+    const to = `translate3d(${x}px,${y}px,0)`;
+    await runAnimation(agent.node, [{ transform: from }, { transform: to }], {
+      duration: 350 + Math.random() * 120,
+      easing: "cubic-bezier(.18,.8,.25,1)", fill: "forwards"
     });
     placeCursor(agent, x, y);
   }
 
   function updateProgress() {
-    const percent = Math.round(finishedCount / targets.length * 100);
+    const percent = Math.round(builtCount / targets.length * 100);
     progressText.textContent = `${percent}%`;
     progressFill.style.width = `${percent}%`;
     progressTrack.setAttribute("aria-valuenow", String(percent));
-  }
-
-  function finish() {
-    if (complete) return;
-    complete = true;
-    clearTimeout(fallbackTimer);
-    document.removeEventListener("keydown", onKeydown);
-    window.removeEventListener("resize", finish);
-    activeAnimations.forEach((animation) => animation.cancel());
-    targets.forEach(({ element }) => {
-      element.classList.remove("swarm-pending");
-      element.classList.add("swarm-built");
-    });
-    document.documentElement.classList.remove("swarm-running");
-    statusText.textContent = copy.done;
-    progressText.textContent = "100%";
-    progressFill.style.width = "100%";
-    progressTrack.setAttribute("aria-valuenow", "100");
-    overlay.classList.add("is-exiting");
-    window.setTimeout(() => {
-      overlay.hidden = true;
-      overlay.classList.remove("is-exiting");
-      cursorLayer.replaceChildren();
-      frameLayer.replaceChildren();
-      targets.forEach(({ element }) => element.classList.remove("swarm-built"));
-    }, 420);
-  }
-
-  function onKeydown(event) {
-    if (event.key === "Escape") finish();
   }
 
   function makeAgent(config, index) {
@@ -100,21 +73,27 @@
     node.style.setProperty("--swarm-color", config.color);
     node.innerHTML = svgMarkup + `<span class="swarm-cursor-tag">${config.name}</span>`;
     cursorLayer.appendChild(node);
-    const edgeX = index % 2 ? window.innerWidth - 28 : 18;
-    const edgeY = index < 2 ? 18 : window.innerHeight - 80;
-    const agent = { ...config, node, x: edgeX, y: edgeY };
-    placeCursor(agent, edgeX, edgeY);
+    const x = index % 2 ? innerWidth - 28 : 18;
+    const y = index < 2 ? 18 : innerHeight - 80;
+    const agent = { ...config, node, x, y };
+    placeCursor(agent, x, y);
     return agent;
   }
 
-  async function buildOne(agent, target) {
-    if (complete) return;
-    const rect = target.element.getBoundingClientRect();
-    const x = Math.max(4, Math.min(rect.left, window.innerWidth - 30));
-    const y = Math.max(4, Math.min(rect.top, window.innerHeight - 30));
-    await moveCursor(agent, x, y, 340 + Math.random() * 130);
-    if (complete) return;
+  function finishSection() {
+    overlay.classList.add("is-exiting");
+    window.setTimeout(() => {
+      overlay.hidden = true;
+      overlay.classList.remove("is-exiting");
+      cursorLayer.replaceChildren();
+      frameLayer.replaceChildren();
+    }, 420);
+  }
 
+  async function buildTarget(agent, element) {
+    const rect = element.getBoundingClientRect();
+    await moveCursor(agent, Math.max(4, Math.min(rect.left, innerWidth - 30)), Math.max(4, Math.min(rect.top, innerHeight - 30)));
+    if (complete) return;
     const frame = document.createElement("div");
     frame.className = "swarm-selection";
     frame.style.setProperty("--swarm-color", agent.color);
@@ -124,36 +103,76 @@
     frame.style.height = `${rect.height}px`;
     frame.innerHTML = `<span class="swarm-size">${Math.round(rect.width)} × ${Math.round(rect.height)}</span>`;
     frameLayer.appendChild(frame);
-    frames.push(frame);
-    target.element.classList.remove("swarm-pending");
-    target.element.classList.add("swarm-built");
+    element.classList.remove("swarm-pending");
+    element.classList.add("swarm-built");
     await runAnimation(frame, [{ transform: "scale(.035)" }, { transform: "scale(1)" }], {
-      duration: 290, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards"
+      duration: 300, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards"
     });
     frame.remove();
-    finishedCount += 1;
+    builtCount += 1;
     updateProgress();
   }
 
-  async function worker(agent) {
-    while (pending.length && !complete) {
-      const target = pending.shift();
-      await buildOne(agent, target);
-    }
+  async function runVisible() {
+    if (running || complete) return;
+    const batch = visiblePending();
+    if (!batch.length) return;
+    running = true;
+    clearTimeout(idleTimer);
+    overlay.hidden = false;
+    overlay.classList.remove("is-exiting");
+    statusText.textContent = copy.title;
+    const pool = agents.slice(0, Math.min(agents.length, batch.length)).map(makeAgent);
+    let next = 0;
+    await Promise.all(pool.map(async (agent) => {
+      while (next < batch.length && !complete) {
+        const element = batch[next++];
+        const index = pending.indexOf(element);
+        if (index !== -1) pending.splice(index, 1);
+        await buildTarget(agent, element);
+      }
+    }));
+    cursorLayer.replaceChildren();
+    frameLayer.replaceChildren();
+    running = false;
+    if (complete) return;
+    statusText.textContent = copy.done;
+    finishSection();
   }
 
-  targets.forEach(({ element }) => element.classList.add("swarm-pending"));
-  overlay.hidden = false;
+  function revealEverything() {
+    if (complete) return;
+    complete = true;
+    clearTimeout(idleTimer);
+    activeAnimations.forEach((animation) => animation.cancel());
+    targets.forEach((element) => element.classList.remove("swarm-pending", "swarm-built"));
+    overlay.hidden = true;
+    document.documentElement.classList.remove("swarm-running");
+    cursorLayer.replaceChildren();
+    frameLayer.replaceChildren();
+    window.removeEventListener("scroll", onScroll);
+    document.removeEventListener("keydown", onKeydown);
+    window.removeEventListener("resize", onScroll);
+  }
+
+  let scrollTimer;
+  function onScroll() {
+    clearTimeout(scrollTimer);
+    scrollTimer = window.setTimeout(runVisible, 90);
+  }
+  function onKeydown(event) {
+    if (event.key === "Escape") revealEverything();
+  }
+
+  targets.forEach((element) => element.classList.add("swarm-pending"));
   overlay.setAttribute("aria-label", copy.title);
-  statusText.textContent = copy.title;
   skipButton.textContent = copy.skip;
+  overlay.hidden = true;
   document.documentElement.classList.add("swarm-running");
-  const activeAgents = agents.slice(0, Math.min(agents.length, targets.length)).map(makeAgent);
-  skipButton.addEventListener("click", finish, { once: true });
+  skipButton.addEventListener("click", revealEverything);
   document.addEventListener("keydown", onKeydown);
-  window.addEventListener("resize", finish, { once: true });
-  fallbackTimer = window.setTimeout(finish, 5200);
-  Promise.all(activeAgents.map(worker)).then(() => {
-    if (!complete) window.setTimeout(finish, 180);
-  }).catch(finish);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  runVisible();
+  idleTimer = window.setTimeout(revealEverything, 60000);
 })();

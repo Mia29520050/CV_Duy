@@ -103,7 +103,7 @@
 .swarm-overlay.is-exiting .swarm-cursor,
 .swarm-overlay.is-exiting .swarm-selection { opacity:0; }
 .swarm-overlay.is-exiting .swarm-hud { transform:translate(-50%,10px); }
-[data-swarm-target].swarm-pending { opacity:.08!important; clip-path:inset(0 0 98% 0); }
+[data-swarm-target].swarm-pending { opacity:0!important; visibility:hidden!important; clip-path:none!important; }
 [data-swarm-target].swarm-built { opacity:1!important; clip-path:inset(0); transition:opacity .2s ease,clip-path .35s cubic-bezier(.22,1,.36,1); }
 @media(max-width:560px) {
   .swarm-hud { grid-template-columns:auto minmax(42px,68px) auto; gap:8px; padding:8px 9px; }
