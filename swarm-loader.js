@@ -29,9 +29,13 @@
   const targets = Array.from(document.querySelectorAll(targetSelector));
   if (!targets.length) return;
 
-  // Inject self-contained CSS so only 1 <script> tag is needed.
+  // Inject self-contained CSS for the full-screen 0-100% preloader + Swarm cursors + scroll HUD.
   const style = document.createElement("style");
   style.textContent = `
+    @keyframes swarmOrbitSpin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
     .swarm-overlay[hidden] { display: none; }
     .swarm-overlay {
       position: fixed;
@@ -43,16 +47,19 @@
     }
     .swarm-overlay.is-splash {
       pointer-events: auto;
-      background: rgba(12, 16, 28, .36);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-      transition: opacity .45s ease, background .45s ease;
+      background: #050816;
+      opacity: 1;
+      transition: opacity .55s ease, visibility .55s ease;
+    }
+    .swarm-overlay.is-splash.is-exiting {
+      opacity: 0;
     }
     .swarm-frame-layer, .swarm-cursor-layer {
       position: absolute;
       inset: 0;
       overflow: hidden;
       pointer-events: none;
+      z-index: 5;
     }
     .swarm-selection {
       position: fixed;
@@ -102,92 +109,129 @@
       box-shadow: 0 3px 9px #0003;
       white-space: nowrap;
     }
+    /* Full-screen cosmic preloader */
     .swarm-splash[hidden] { display: none; }
     .swarm-splash {
       position: fixed;
-      z-index: 4;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      color: #e2e8f0;
+      user-select: none;
+    }
+    .swarm-splash-glow {
+      position: absolute;
       left: 50%;
       top: 50%;
+      width: min(360px, 80vw);
+      height: min(360px, 80vw);
       transform: translate(-50%, -50%);
-      width: min(360px, calc(100vw - 32px));
-      padding: 20px 22px 18px;
-      border-radius: 22px;
-      border: 1px solid rgba(255, 255, 255, .26);
-      background: linear-gradient(180deg, rgba(24, 30, 48, .84), rgba(15, 19, 32, .78));
-      color: #f2f5ff;
-      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .34), inset 0 -1px 1px rgba(0, 0, 0, .35), 0 24px 54px rgba(0, 0, 0, .42);
-      backdrop-filter: blur(26px) saturate(190%);
-      -webkit-backdrop-filter: blur(26px) saturate(190%);
-      transition: opacity .38s ease, transform .38s ease;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59, 130, 246, .24) 0%, rgba(64, 93, 168, .08) 45%, transparent 72%);
+      filter: blur(40px);
+      pointer-events: none;
     }
-    .swarm-overlay.is-exiting .swarm-splash {
-      opacity: 0;
-      transform: translate(-50%, -46%) scale(.96);
+    .swarm-splash-orbit {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(260px, 68vw);
+      height: min(260px, 68vw);
+      border-radius: 50%;
+      border: 1px dashed rgba(96, 165, 250, .28);
+      animation: swarmOrbitSpin 9s linear infinite;
+      pointer-events: none;
     }
-    .swarm-splash-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 10px;
+    .swarm-splash-orb {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 12px #38bdf8, 0 0 24px rgba(56, 189, 248, .65);
     }
-    .swarm-splash-brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font: 700 11px/1.3 "Be Vietnam Pro", system-ui, sans-serif;
-      letter-spacing: .08em;
-      color: #dce4ff;
+    .swarm-splash-eyebrow {
+      position: relative;
+      z-index: 1;
+      font: 700 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: rgba(147, 197, 253, .92);
+      margin-bottom: 12px;
     }
     .swarm-splash-pct {
-      font: 800 22px/1 "Be Vietnam Pro", system-ui, sans-serif;
-      color: #a8baff;
+      position: relative;
+      z-index: 1;
+      font: 800 clamp(56px, 9vw, 76px)/1 "Be Vietnam Pro", system-ui, sans-serif;
       font-variant-numeric: tabular-nums;
-    }
-    .swarm-splash-title {
-      font: 600 13px/1.4 "Be Vietnam Pro", system-ui, sans-serif;
-      color: #ffffff;
+      background: linear-gradient(180deg, #93c5fd 0%, #60a5fa 45%, #3b82f6 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
       margin-bottom: 10px;
     }
+    .swarm-splash-title {
+      position: relative;
+      z-index: 1;
+      font: 500 clamp(14px, 2vw, 16px)/1.5 "Be Vietnam Pro", system-ui, sans-serif;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
     .swarm-splash-track {
+      position: relative;
+      z-index: 1;
+      width: min(320px, 76vw);
       height: 6px;
       overflow: hidden;
       border-radius: 999px;
-      background: rgba(255, 255, 255, .14);
-      margin-bottom: 12px;
+      background: rgba(30, 41, 59, .85);
+      border: 1px solid rgba(59, 130, 246, .25);
+      margin-bottom: 16px;
     }
     .swarm-splash-track > span {
       display: block;
       width: 0;
       height: 100%;
       border-radius: inherit;
-      background: linear-gradient(90deg, #6f89e8, #a8baff, #7bd6ce);
-      transition: width .16s ease-out;
-    }
-    .swarm-splash-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      background: linear-gradient(90deg, #2563eb, #60a5fa, #7dd3fc);
+      box-shadow: 0 0 14px rgba(59, 130, 246, .8);
+      transition: width .12s ease-out;
     }
     .swarm-splash-roles {
-      font: 500 10px/1.4 "Be Vietnam Pro", system-ui, sans-serif;
-      color: #a8b2cc;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      position: relative;
+      z-index: 1;
+      font: 600 10px/1.5 "Be Vietnam Pro", system-ui, sans-serif;
+      letter-spacing: .08em;
+      color: rgba(168, 186, 255, .75);
+      margin-bottom: 18px;
+      max-width: min(440px, 88vw);
     }
     .swarm-splash-skip {
-      flex: none;
-      padding: 6px 12px;
-      border: 1px solid rgba(255, 255, 255, .2);
+      position: relative;
+      z-index: 1;
+      padding: 6px 14px;
+      border: 1px solid rgba(148, 163, 184, .28);
       border-radius: 999px;
-      background: rgba(64, 93, 168, .85);
-      color: #fff;
-      font: 700 10px/1.3 "Be Vietnam Pro", system-ui, sans-serif;
+      background: rgba(30, 41, 59, .65);
+      color: #cbd5e1;
+      font: 600 11px/1.3 "Be Vietnam Pro", system-ui, sans-serif;
       cursor: pointer;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
     }
-    .swarm-splash-skip:hover { background: #5875c0; }
+    .swarm-splash-skip:hover {
+      background: rgba(59, 130, 246, .28);
+      border-color: rgba(147, 197, 253, .5);
+      color: #fff;
+    }
+    /* Bottom floating HUD during scroll */
     .swarm-hud[hidden] { display: none; }
     .swarm-hud {
       position: fixed;
@@ -270,7 +314,7 @@
   `;
   document.head.appendChild(style);
 
-  // Build overlay DOM dynamically (includes initial 0-100% Loading Screen + scroll HUD).
+  // Build overlay DOM dynamically (full-screen 0-100% preloader + scroll HUD).
   const overlay = document.createElement("div");
   overlay.id = "swarm-overlay";
   overlay.className = "swarm-overlay";
@@ -279,18 +323,16 @@
     <div class="swarm-frame-layer" aria-hidden="true"></div>
     <div class="swarm-cursor-layer" aria-hidden="true"></div>
     <div class="swarm-splash" role="dialog" aria-live="polite" hidden>
-      <div class="swarm-splash-top">
-        <div class="swarm-splash-brand"><span class="swarm-pulse"></span><span>DUY.DEV · SWARM</span></div>
-        <strong id="swarm-splash-pct" class="swarm-splash-pct">0%</strong>
-      </div>
+      <div class="swarm-splash-glow" aria-hidden="true"></div>
+      <div class="swarm-splash-orbit" aria-hidden="true"><span class="swarm-splash-orb"></span></div>
+      <div class="swarm-splash-eyebrow">DUY.DEV • SWARM SYSTEM</div>
+      <strong id="swarm-splash-pct" class="swarm-splash-pct">0%</strong>
       <div id="swarm-splash-title" class="swarm-splash-title"></div>
       <div class="swarm-splash-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <span id="swarm-splash-fill"></span>
       </div>
-      <div class="swarm-splash-foot">
-        <span id="swarm-splash-roles" class="swarm-splash-roles">Frontend · Backend · UI/UX · QA · DevOps</span>
-        <button id="swarm-splash-skip" class="swarm-splash-skip" type="button"></button>
-      </div>
+      <div id="swarm-splash-roles" class="swarm-splash-roles"></div>
+      <button id="swarm-splash-skip" class="swarm-splash-skip" type="button"></button>
     </div>
     <div class="swarm-hud" aria-live="polite" hidden>
       <div class="swarm-hud-copy" role="status">
@@ -337,10 +379,8 @@
   const pending = [...targets];
   let builtCount = 0;
   let initialSplashActive = true;
-  let initialBatchTotal = 0;
-  let initialBatchBuilt = 0;
+  let splashProgressRaf = 0;
   let running = false;
-  let rerunRequested = false;
   let complete = false;
   let isDoneState = false;
   let idleTimer;
@@ -357,16 +397,16 @@
     const lang = userConfig.lang || currentScript?.getAttribute("data-lang") || document.documentElement.lang;
     return lang === "en"
       ? {
-          splashInit: "IT team is building your portfolio...",
-          splashDone: "Portfolio ready — 100%",
+          splashInit: "Loading Le Nhat Duy's portfolio",
+          splashDone: "Portfolio ready",
           title: "Rebuilding this section",
           done: "Section ready",
           skip: "Skip",
           progress: "Page build progress"
         }
       : {
-          splashInit: "Đội ngũ IT đang khởi tạo hồ sơ...",
-          splashDone: "Hồ sơ đã sẵn sàng — 100%",
+          splashInit: "Đang tải portfolio của Lê Nhật Duy",
+          splashDone: "Hồ sơ đã sẵn sàng",
           title: "Đang dựng phần đang xem",
           done: "Phần này đã sẵn sàng",
           skip: "Bỏ qua",
@@ -413,23 +453,15 @@
     progressText.textContent = `${percent}%`;
     progressFill.style.width = `${percent}%`;
     progressTrack.setAttribute("aria-valuenow", String(percent));
-
-    if (initialSplashActive && initialBatchTotal > 0) {
-      const splashPercent = Math.min(100, Math.round((initialBatchBuilt / initialBatchTotal) * 100));
-      splashPct.textContent = `${splashPercent}%`;
-      splashFill.style.width = `${splashPercent}%`;
-      splashTrack.setAttribute("aria-valuenow", String(splashPercent));
-    }
   }
 
-  function revealElement(element, isInitialBatch = false) {
+  function revealElement(element) {
     const index = pending.indexOf(element);
     if (index !== -1) pending.splice(index, 1);
     if (!element.classList.contains("swarm-built")) {
       element.classList.remove("swarm-pending");
       element.classList.add("swarm-built");
       builtCount += 1;
-      if (isInitialBatch) initialBatchBuilt += 1;
       updateProgress();
     }
   }
@@ -440,7 +472,7 @@
       if (rect.width <= 12 || rect.height <= 8) return true;
       return rect.bottom <= 12;
     });
-    toReveal.forEach((el) => revealElement(el, false));
+    toReveal.forEach(revealElement);
   }
 
   function runAnimation(element, keyframes, options) {
@@ -480,6 +512,29 @@
     });
   }
 
+  function moveCursorToPoint(agent, targetX, targetY, duration) {
+    const startX = agent.x;
+    const startY = agent.y;
+    const startTime = performance.now();
+    return new Promise((resolve) => {
+      function step(now) {
+        if (complete || !initialSplashActive) {
+          resolve();
+          return;
+        }
+        const progress = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        placeCursor(agent, startX + (targetX - startX) * eased, startY + (targetY - startY) * eased);
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        } else {
+          resolve();
+        }
+      }
+      window.requestAnimationFrame(step);
+    });
+  }
+
   function makeAgent(config, index) {
     const node = document.createElement("div");
     node.className = "swarm-cursor";
@@ -488,7 +543,7 @@
     cursorLayer.appendChild(node);
     const col = index % 4;
     const x = Math.round(((col + 0.5) / 4) * innerWidth);
-    const y = index < 4 ? 22 : innerHeight - 76;
+    const y = index < 4 ? 24 : innerHeight - 76;
     const agent = { ...config, node, x, y };
     placeCursor(agent, x, y);
     return agent;
@@ -498,7 +553,9 @@
     clearTimeout(idleTimer);
     clearTimeout(scrollTimer);
     window.cancelAnimationFrame(scrollSyncRaf);
+    window.cancelAnimationFrame(splashProgressRaf);
     scrollSyncRaf = 0;
+    splashProgressRaf = 0;
     window.removeEventListener("scroll", onScroll);
     document.removeEventListener("keydown", onKeydown);
     window.removeEventListener("resize", onScroll);
@@ -512,7 +569,7 @@
     statusText.textContent = copy.done;
     splashTitle.textContent = copy.splashDone;
     const wasSplash = initialSplashActive;
-    const holdDelay = wasSplash ? 340 : 0;
+    const holdDelay = wasSplash ? 320 : 0;
 
     clearTimeout(exitTimer);
     exitTimer = window.setTimeout(() => {
@@ -533,7 +590,7 @@
           clearTimeout(idleTimer);
           idleTimer = window.setTimeout(revealEverything, 60000);
         }
-      }, 420);
+      }, 520);
     }, holdDelay);
   }
 
@@ -562,7 +619,7 @@
     updates.forEach(({ frame, agent, anchor }) => applyFrameAndCursor(frame, agent, anchor));
   }
 
-  async function buildTarget(agent, element, isInitialBatch) {
+  async function buildTarget(agent, element) {
     await moveCursor(agent, element);
     if (complete) return;
     const anchor = getAnchorForElement(element);
@@ -581,20 +638,93 @@
     activeFrames.delete(frame);
     frame.remove();
     if (complete) return;
-    revealElement(element, isInitialBatch);
+    revealElement(element);
+  }
+
+  async function runInitialSplash() {
+    const batch = visiblePending();
+    running = true;
+    isDoneState = false;
+    overlay.hidden = false;
+    overlay.classList.remove("is-exiting");
+    overlay.classList.add("is-splash");
+    splash.hidden = false;
+    hud.hidden = true;
+    splashTitle.textContent = getCopy().splashInit;
+
+    const maxCursors = innerWidth < 600 ? 5 : agents.length;
+    const pool = agents.slice(0, maxCursors).map(makeAgent);
+    splashRoles.textContent = pool.map((a) => a.name).join(" · ");
+
+    // Smoothly animate 0 -> 100% over ~1.45s while IT-role cursors swarm around the screen.
+    const totalDuration = 1450;
+    const startTime = performance.now();
+
+    const counterDone = new Promise((resolve) => {
+      function tick(now) {
+        if (complete || !initialSplashActive) {
+          resolve();
+          return;
+        }
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / totalDuration);
+        const eased = 1 - Math.pow(1 - t, 2.2);
+        const pct = Math.round(eased * 100);
+        splashPct.textContent = `${pct}%`;
+        splashFill.style.width = `${pct}%`;
+        splashTrack.setAttribute("aria-valuenow", String(pct));
+        if (t < 1) {
+          splashProgressRaf = window.requestAnimationFrame(tick);
+        } else {
+          resolve();
+        }
+      }
+      splashProgressRaf = window.requestAnimationFrame(tick);
+    });
+
+    // Swarm IT-role cursors around the preloader orbit & corners during loading.
+    const cx = innerWidth / 2;
+    const cy = innerHeight / 2;
+    const rx = Math.min(280, innerWidth * 0.38);
+    const ry = Math.min(170, innerHeight * 0.28);
+    const cursorSwarm = Promise.all(
+      pool.map(async (agent, idx) => {
+        const baseAngle = (idx / pool.length) * Math.PI * 2;
+        for (let step = 0; step < 3 && !complete && initialSplashActive; step++) {
+          const angle = baseAngle + step * 0.85 + (Math.random() - 0.5) * 0.35;
+          const tx = Math.max(12, Math.min(innerWidth - 95, cx + Math.cos(angle) * rx * (0.75 + Math.random() * 0.45)));
+          const ty = Math.max(16, Math.min(innerHeight - 48, cy + Math.sin(angle) * ry * (0.75 + Math.random() * 0.45)));
+          await moveCursorToPoint(agent, tx, ty, 380 + Math.random() * 140);
+        }
+      })
+    );
+
+    // Reveal initial hero targets cleanly behind the preloader so hero is ready when preloader fades.
+    batch.forEach((el) => revealElement(el));
+
+    await Promise.all([counterDone, cursorSwarm]);
+    if (complete) return;
+
+    cursorLayer.replaceChildren();
+    frameLayer.replaceChildren();
+    activeFrames.clear();
+    running = false;
+    revealPassedPending();
+    if (!pending.length) {
+      finishSection(true);
+    } else {
+      finishSection(false);
+    }
   }
 
   async function runVisible() {
-    if (complete) return;
+    if (complete || initialSplashActive) return;
     revealPassedPending();
     if (!pending.length) {
       if (!running) finishSection(true);
       return;
     }
-    if (running) {
-      rerunRequested = true;
-      return;
-    }
+    if (running) return;
     const batch = visiblePending();
     if (!batch.length) {
       if (!overlay.hidden && !running) finishSection(false);
@@ -605,26 +735,13 @@
     clearTimeout(idleTimer);
     clearTimeout(exitTimer);
     overlay.hidden = false;
-    overlay.classList.remove("is-exiting");
-
-    const isInitialBatch = initialSplashActive;
-    if (isInitialBatch) {
-      initialBatchTotal = batch.length;
-      initialBatchBuilt = 0;
-      overlay.classList.add("is-splash");
-      splash.hidden = false;
-      hud.hidden = true;
-      splashTitle.textContent = getCopy().splashInit;
-    } else {
-      overlay.classList.remove("is-splash");
-      splash.hidden = true;
-      hud.hidden = false;
-      statusText.textContent = getCopy().title;
-    }
+    overlay.classList.remove("is-exiting", "is-splash");
+    splash.hidden = true;
+    hud.hidden = false;
+    statusText.textContent = getCopy().title;
 
     const maxCursors = innerWidth < 600 ? 5 : agents.length;
     const pool = agents.slice(0, Math.min(maxCursors, batch.length)).map(makeAgent);
-    splashRoles.textContent = pool.map((a) => a.name).join(" · ");
 
     let next = 0;
     await Promise.all(
@@ -633,7 +750,7 @@
           const element = batch[next++];
           const index = pending.indexOf(element);
           if (index !== -1) pending.splice(index, 1);
-          await buildTarget(agent, element, isInitialBatch);
+          await buildTarget(agent, element);
         }
       })
     );
@@ -647,9 +764,7 @@
       finishSection(true);
       return;
     }
-    rerunRequested = false;
     if (visiblePending().length > 0) {
-      if (isInitialBatch) initialSplashActive = false;
       runVisible();
       return;
     }
@@ -661,6 +776,7 @@
     complete = true;
     initialSplashActive = false;
     clearTimeout(exitTimer);
+    window.cancelAnimationFrame(splashProgressRaf);
     activeAnimations.forEach((animation) => animation.cancel());
     targets.forEach((element) => element.classList.remove("swarm-pending", "swarm-built"));
     pending.length = 0;
@@ -713,6 +829,6 @@
     );
     targets.forEach((element) => revealObserver.observe(element));
   }
-  runVisible();
+  runInitialSplash();
   idleTimer = window.setTimeout(revealEverything, 60000);
 })();
