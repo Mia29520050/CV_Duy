@@ -188,102 +188,176 @@ h1, .section h2, .contact-section h2, .lang-card h3, .experience-row h3, .cabine
   scroll-margin-top: 84px;
 }
 
-/* 00. HERO — IT Developer Matrix & Terminal Grid + Gold-Purple Blend */
-.hero {
+/* Kill stray decorative circles from legacy stylesheets */
+.hero::before, .hero::after, .contact-section::before, .contact-section::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Interactive Canvas Particle Backdrop */
+.hero, .contact-section { position: relative; overflow: hidden; }
+.bg-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.hero > *:not(.bg-particles), .contact-section > *:not(.bg-particles) {
   position: relative;
+  z-index: 1;
+}
+
+/* 00. HERO — Interactive Particle Matrix + Bento Profile Card */
+.hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr);
+  grid-template-columns: minmax(0, 1.18fr) minmax(300px, .82fr);
   grid-template-rows: 1fr auto;
-  gap: 28px clamp(32px, 5vw, 72px);
+  gap: 28px clamp(32px, 5vw, 68px);
   align-items: center;
   padding-bottom: 0;
-  background-color: #0c0d11;
+  background-color: #0b0d13;
   background-image:
-    radial-gradient(circle 420px at 84% 24%, rgba(139, 92, 246, .20), transparent 70%),
-    radial-gradient(circle 340px at 14% 72%, rgba(245, 196, 81, .14), transparent 68%),
-    radial-gradient(rgba(255, 255, 255, .10) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(139, 92, 246, .04) 1px, transparent 1px),
-    linear-gradient(0deg, rgba(245, 196, 81, .035) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 24px 24px, 96px 96px, 96px 96px;
+    radial-gradient(ellipse 680px 380px at 82% 22%, rgba(99, 102, 241, .18), transparent 72%),
+    radial-gradient(ellipse 520px 320px at 14% 76%, rgba(34, 211, 238, .12), transparent 70%);
 }
 
 .hero-copy {
-  max-width: 690px;
+  max-width: 660px;
   padding-bottom: 12px;
 }
 
-.hero .eyebrow { color: #e4e4e7; font-weight: 700; }
+.hero .eyebrow { color: #e2e8f0; font-weight: 700; }
 .status-dot {
-  background: var(--blend-gp);
-  box-shadow: 0 0 0 4px rgba(139, 92, 246, .28);
+  background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, .24);
 }
 .hero h1 {
   color: #ffffff;
-  font-size: clamp(44px, 5.4vw, 76px);
-  line-height: 1.05;
-  letter-spacing: -.045em;
-  margin: 18px 0 16px;
+  font-size: clamp(44px, 5.2vw, 72px);
+  line-height: 1.06;
+  letter-spacing: -.035em;
+  margin: 18px 0 12px;
 }
 .hero h1 em {
   color: var(--gold);
   font-style: normal;
   font-weight: 800;
 }
-.hero-intro { color: #e4e4e7; max-width: 580px; font-size: clamp(16px, 1.15vw, 18px); line-height: 1.7; }
+.hero-typing {
+  margin: 0 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(99, 102, 241, .14);
+  border: 1px solid rgba(99, 102, 241, .34);
+  color: #a5f3fc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.typing-prefix { color: var(--gold); font-weight: 800; }
+.typing-caret {
+  color: var(--gold);
+  animation: caretBlink 1s steps(2, start) infinite;
+}
+@keyframes caretBlink { to { visibility: hidden; } }
+.hero-intro { color: #cbd5e1; max-width: 580px; font-size: clamp(15.5px, 1.12vw, 17.5px); line-height: 1.72; }
 .button.dark {
   background: var(--blend-gp);
-  color: #0e0e10;
-  border-radius: 6px;
+  color: #ffffff;
+  border-radius: 8px;
   font-size: 13.5px;
   font-weight: 800;
   letter-spacing: .05em;
   padding: 14px 24px;
+  box-shadow: 0 10px 26px rgba(79, 70, 229, .35);
 }
-.button.dark:hover { filter: brightness(1.08); }
+.button.dark:hover { filter: brightness(1.1); transform: translateY(-2px); }
 .hero .text-link { color: #ffffff; font-size: 14px; }
 .hero .text-link:hover { color: var(--gold); }
-.hero-meta { border-top-color: var(--line-dark); margin-top: 38px; }
-.hero-meta > div > span { color: #c4b5fd; }
+.hero-meta { border-top-color: var(--line-dark); margin-top: 34px; }
+.hero-meta > div > span { color: #94a3b8; }
 .hero-meta strong { color: #ffffff; }
 
-.hero-editorial-photo {
-  margin: 0;
+/* Redesigned Hero Right Bento IDE Card */
+.hero-bento-card {
   justify-self: end;
-  width: min(100%, 400px);
-  position: relative;
+  width: min(100%, 410px);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(19, 23, 34, .82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 26px 56px rgba(0, 0, 0, .52);
   overflow: hidden;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, .16);
-  background: #17171b;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, .45);
-}
-.hero-editorial-photo img {
-  display: block;
-  width: 100%;
-  height: clamp(320px, 34vw, 450px);
-  object-fit: cover;
-  object-position: 50% 16%;
-}
-.hero-editorial-photo figcaption {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 32px 18px 14px;
-  background: linear-gradient(180deg, transparent, rgba(14, 14, 16, .94) 60%);
   display: flex;
   flex-direction: column;
-  gap: 2px;
 }
-.hero-editorial-photo figcaption strong {
-  color: #ffffff;
-  font-size: 14px;
+.bento-winbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, .04);
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  font-size: 11px;
+  color: #94a3b8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.win-dots { display: flex; gap: 5px; }
+.win-dots i { width: 9px; height: 9px; border-radius: 50%; background: #475569; }
+.win-dots i:first-child { background: #ef4444; }
+.win-dots i:nth-child(2) { background: #f59e0b; }
+.win-dots i:nth-child(3) { background: #22c55e; }
+.live-badge {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 10px;
   font-weight: 800;
+  color: #4ade80;
   letter-spacing: .08em;
 }
-.hero-editorial-photo figcaption span {
-  color: var(--gold);
-  font-size: 11px;
+.bento-portrait-wrap {
+  padding: 14px 14px 0;
+}
+.bento-portrait-wrap img {
+  display: block;
+  width: 100%;
+  height: 235px;
+  object-fit: cover;
+  object-position: 50% 18%;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .1);
+}
+.bento-code-box {
+  margin: 12px 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #0b0d13;
+  border: 1px solid rgba(255, 255, 255, .08);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #e2e8f0;
+}
+.bento-code-box .c-indent { padding-left: 16px; }
+.bento-code-box .c-k { color: #c084fc; }
+.bento-code-box .c-v { color: #38bdf8; }
+.bento-code-box .c-p { color: #94a3b8; }
+.bento-code-box .c-s { color: #4ade80; }
+.bento-card-foot {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: .12em;
+  color: #94a3b8;
 }
 
 /* Contrasting White Stack Strip with SVG Tech Logos */
@@ -322,11 +396,9 @@ h1, .section h2, .contact-section h2, .lang-card h3, .experience-row h3, .cabine
   letter-spacing: .05em;
   color: #111113;
 }
-.stack-chip svg {
-  width: 20px;
-  height: 20px;
-  color: #6d28d9;
-  flex: none;
+.stack-chip i {
+  font-size: 19px;
+  line-height: 1;
 }
 
 /* 01. ABOUT ME — Crisp White Page + Black Text + Gold-Purple Blend */
@@ -376,7 +448,37 @@ h1, .section h2, .contact-section h2, .lang-card h3, .experience-row h3, .cabine
 #overview .quick-spec-cta > b { font-size: 14px; }
 #overview .quick-spec > .quick-spec-cta > span { border-color: var(--purple-deep); color: var(--purple-deep); }
 
-/* 02. CORE LANGUAGES — Deep Black + White Text + Gold-Purple Blend */
+/* Availability Status Card in About */
+.availability-card {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+}
+.avail-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, .24);
+  flex: none;
+}
+.availability-card b {
+  display: block;
+  font-size: 13.5px;
+  color: #064e3b;
+}
+.availability-card small {
+  display: block;
+  font-size: 12px;
+  color: #047857;
+}
+
+/* 02. CORE LANGUAGES — Interactive Bento Cards with Devicon & Skill Meters */
 #skills {
   background: var(--bg-dark);
   color: var(--text-light);
@@ -384,23 +486,71 @@ h1, .section h2, .contact-section h2, .lang-card h3, .experience-row h3, .cabine
 #skills .section-label, #skills .section-count { color: var(--muted-dark); }
 #skills .micro-label { color: var(--gold); }
 #skills h2 { color: #ffffff; font-size: clamp(34px, 4.2vw, 56px); font-weight: 800; }
-.lang-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lang-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 #skills .lang-card {
+  position: relative;
+  overflow: hidden;
   background: var(--bg-dark-elev);
   border: 1px solid var(--line-dark);
-  border-radius: 14px;
+  border-radius: 16px;
+  padding: 22px;
+  transition: transform .22s ease, border-color .22s ease;
+}
+#skills .lang-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(34, 211, 238, .12), transparent 65%);
+  opacity: 0;
+  transition: opacity .25s ease;
+  pointer-events: none;
+}
+#skills .lang-card:hover::before { opacity: 1; }
+#skills .lang-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(34, 211, 238, .45);
 }
 #skills .lang-card.lang-primary {
   border-color: transparent;
   background: linear-gradient(var(--bg-dark-elev), var(--bg-dark-elev)) padding-box, var(--blend-gp) border-box;
   border: 1.5px solid transparent;
 }
-#skills .lang-top { gap: 8px; flex-wrap: nowrap; }
-#skills .lang-rank { color: #c4b5fd; font-size: 11px; white-space: nowrap; }
-#skills .skill-level { color: var(--gold); font-size: 11px; white-space: nowrap; }
-#skills .lang-card h3 { color: #ffffff; font-size: 22px; }
-#skills .lang-card p { color: #e4e4e7; font-size: 15px; }
-#skills .lang-proof { border-top-color: var(--line-dark); color: var(--gold); font-size: 13px; }
+.lang-head-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.lang-icon-box {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .1);
+  font-size: 22px;
+  flex: none;
+}
+#skills .lang-top { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: nowrap; }
+#skills .lang-rank { color: #a5b4fc; font-size: 10.5px; white-space: nowrap; }
+#skills .skill-level { color: var(--gold); font-size: 10.5px; white-space: nowrap; }
+#skills .lang-card h3 { color: #ffffff; font-size: 20px; margin: 0 0 10px; }
+.skill-meter {
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .08);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.skill-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--blend-gp);
+}
+#skills .lang-card p { color: #cbd5e1; font-size: 14px; line-height: 1.65; }
+#skills .lang-proof { border-top-color: var(--line-dark); color: var(--gold); font-size: 12.5px; }
 
 /* 03. PROJECTS — Crisp White Cards (Fixed Card Bug!) */
 #projects {
@@ -616,44 +766,99 @@ h1, .section h2, .contact-section h2, .lang-card h3, .experience-row h3, .cabine
   text-decoration: underline;
 }
 
-/* 04. PROCESS & ROLE TRANSPARENCY — Deep Black + White Text + Gold-Purple */
+/* 04. LEARNING & PRACTICE JOURNEY — Visual Timeline with Images */
 #experience {
   background: var(--bg-dark);
   color: var(--text-light);
 }
 #experience .section-label { color: var(--muted-dark); }
-#experience .micro-label { color: #c4b5fd; }
+#experience .micro-label { color: var(--gold); }
 #experience h2 { color: #ffffff; font-size: clamp(34px, 4.2vw, 56px); font-weight: 800; }
-#experience h3 { color: #ffffff; }
-#experience .experience-intro > p,
-#experience .experience-row p:not(.micro-label),
-#experience .exp-date small { color: #e4e4e7; font-size: 15px; }
-#experience .exp-date > span, #experience .exp-number { color: var(--gold); }
-#experience .experience-row { border-top-color: var(--line-dark); }
-#experience .exp-links a { color: var(--gold); font-size: 13.5px; }
-#experience .exp-links a:hover { color: #c4b5fd; }
+#experience .experience-intro > p { color: #cbd5e1; font-size: 15px; }
+.journey-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 28px;
+}
+.journey-card {
+  background: var(--bg-dark-elev);
+  border: 1px solid var(--line-dark);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform .22s ease, border-color .22s ease;
+}
+.journey-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(34, 211, 238, .45);
+}
+.journey-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #0b0d13;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line-dark);
+}
+.journey-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.journey-year {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(11, 13, 19, .88);
+  border: 1px solid rgba(34, 211, 238, .4);
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.journey-copy {
+  padding: 18px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.journey-copy h3 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.3;
+  color: #ffffff;
+}
+.journey-copy p:last-child {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #cbd5e1;
+}
 
-/* 05. CONTACT & FOOTER — Distinct IT Terminal Backdrop + Gold-Purple Blend */
+/* 05. CONTACT & FOOTER — Obsidian Canvas Backdrop */
 .contact-section {
   margin: 0;
   display: grid;
-  background-color: #0b0c10;
+  background-color: #0b0d13;
   background-image:
-    radial-gradient(circle 460px at 84% 72%, rgba(139, 92, 246, .18), transparent 72%),
-    radial-gradient(circle 360px at 18% 24%, rgba(245, 196, 81, .12), transparent 70%),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 28px),
-    linear-gradient(90deg, rgba(139, 92, 246, .04) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 28px, 84px 100%;
+    radial-gradient(ellipse 620px 340px at 84% 72%, rgba(99, 102, 241, .16), transparent 72%),
+    radial-gradient(ellipse 480px 300px at 18% 24%, rgba(34, 211, 238, .1), transparent 70%);
 }
 .contact-section .micro-label { color: var(--gold); }
 .contact-section h2 { color: #ffffff; font-weight: 800; }
-.contact-content > p:not(.micro-label) { color: #e4e4e7; font-size: 15.5px; }
+.contact-content > p:not(.micro-label) { color: #cbd5e1; font-size: 15.5px; }
 .button.light {
   background: var(--blend-gp);
-  color: #0e0e10;
-  border-radius: 6px;
+  color: #ffffff;
+  border-radius: 8px;
   font-size: 14px;
   font-weight: 800;
+  box-shadow: 0 10px 24px rgba(79, 70, 229, .32);
 }
 .button.light:hover { filter: brightness(1.08); }
 .social-links > a { border-bottom-color: var(--line-dark); color: #ffffff; font-size: 15px; }
@@ -704,9 +909,9 @@ h1, .section h2, .contact-section h2, .lang-card h3, .experience-row h3, .cabine
   }
   .header-cta { display: none; }
   .hero { grid-template-columns: 1fr; padding-top: 40px; }
-  .hero-editorial-photo { justify-self: center; width: min(100%, 360px); }
+  .hero-bento-card { justify-self: center; width: min(100%, 380px); }
   .hero, .section, .contact-section { min-height: auto; padding-top: 48px; padding-bottom: 48px; }
   .hero { padding-bottom: 0; }
-  .cabinet-flow, .lang-grid { grid-template-columns: 1fr; gap: 18px; }
+  .cabinet-flow, .lang-grid, .journey-grid { grid-template-columns: 1fr; gap: 18px; }
   .cabinet-wire { display: none; }
 }
