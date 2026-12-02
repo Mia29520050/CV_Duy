@@ -318,6 +318,7 @@
     [data-swarm-target].swarm-built { opacity: 1 !important; transition: opacity .28s ease; }
     @media (max-width: 560px) {
       .swarm-ruler-top, .swarm-ruler-left { display: none; }
+      .swarm-intro-sub { font-size: 11px; max-width: 210px; line-height: 1.45; }
       .swarm-hud { gap: 6px; padding: 7px 8px 7px 10px; max-width: calc(100vw - 16px); }
       .swarm-progress-track { width: 42px; }
       .swarm-hud-copy { font-size: 9.5px; }
@@ -754,11 +755,19 @@
 
         const cx = innerWidth / 2;
         const cy = innerHeight / 2;
-        const baseR = innerWidth < 600 ? 115 : 155;
-        const r = baseR - eased * 24;
+        const isNarrow = innerWidth < 600;
+        const rx = isNarrow ? Math.min(155, innerWidth * 0.4) : Math.min(290, innerWidth * 0.36);
+        const ry = isNarrow ? Math.min(215, innerHeight * 0.27) : Math.min(185, innerHeight * 0.26);
+        const shrink = 1 - eased * 0.06;
         for (let i = 0; i < flock.length; i++) {
-          const a = flock[i].angle + eased * 0.45;
-          placeCursor(flock[i], cx + Math.cos(a) * r, cy + Math.sin(a) * (r * 0.72));
+          const a = flock[i].angle + eased * 0.35;
+          const px = cx + Math.cos(a) * rx * shrink - 42;
+          const py = cy + Math.sin(a) * ry * shrink - 14;
+          placeCursor(
+            flock[i],
+            Math.max(10, Math.min(innerWidth - 96, px)),
+            Math.max(14, Math.min(innerHeight - 40, py))
+          );
         }
 
         if (t < 1) {
