@@ -135,6 +135,7 @@ h1, .section h2, .contact-section h2, .lang-card h3, .experience-row h3, .cabine
 }
 
 .site-header nav {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -150,8 +151,42 @@ h1, .section h2, .contact-section h2, .lang-card h3, .experience-row h3, .cabine
     0 16px 38px rgba(0, 0, 0, .42) !important;
   filter: none;
 }
+.nav-glass-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #d97706 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, .85),
+    inset 0 -2px 4px rgba(146, 64, 14, .45),
+    0 4px 18px rgba(245, 158, 11, .48);
+  transition:
+    transform .46s cubic-bezier(.34, 1.38, .64, 1),
+    width .38s cubic-bezier(.34, 1.28, .64, 1),
+    height .32s ease,
+    filter .24s ease;
+  will-change: transform, width;
+}
+.nav-glass-indicator::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 10%;
+  right: 10%;
+  height: 36%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.nav-glass-indicator.is-moving {
+  filter: brightness(1.12) saturate(1.15);
+}
 .site-header nav a {
   position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -160,7 +195,9 @@ h1, .section h2, .contact-section h2, .lang-card h3, .experience-row h3, .cabine
   font-size: 12.5px;
   font-weight: 600;
   color: rgba(241, 245, 249, .86);
-  transition: color .2s ease, background .2s ease;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: color .24s ease, transform .22s cubic-bezier(.34, 1.4, .64, 1);
 }
 .site-header nav a svg {
   width: 14px;
@@ -175,28 +212,14 @@ h1, .section h2, .contact-section h2, .lang-card h3, .experience-row h3, .cabine
 }
 .site-header nav a:hover {
   color: #ffffff;
-  background: rgba(255, 255, 255, .1);
+  transform: translateY(-1px);
+}
+.site-header nav a:active {
+  transform: scale(.96);
 }
 .site-header nav a:is(.target-current, [aria-current="true"]) {
   color: #0b0d13;
   font-weight: 800;
-  border-color: transparent;
-  background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #d97706 100%);
-  box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, .85),
-    inset 0 -2px 4px rgba(146, 64, 14, .45),
-    0 4px 16px rgba(245, 158, 11, .45);
-}
-.site-header nav a:is(.target-current, [aria-current="true"])::before {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 12%;
-  right: 12%;
-  height: 36%;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, 0));
-  pointer-events: none;
 }
 .site-header nav a:is(.target-current, [aria-current="true"]) svg {
   opacity: 1;
@@ -894,18 +917,20 @@ h1, .section h2, .contact-section h2, .lang-card h3, .experience-row h3, .cabine
 .contact-section h2 { color: #ffffff; font-weight: 800; }
 .contact-content > p:not(.micro-label) { color: #cbd5e1; font-size: 15.5px; }
 .button.light {
-  background: var(--blend-gp);
-  color: #ffffff;
-  border-radius: 8px;
-  font-size: 14px;
+  background: #facc15;
+  color: #0b0d13;
+  border-radius: 3px;
+  font-size: 13.5px;
   font-weight: 800;
-  box-shadow: 0 10px 24px rgba(79, 70, 229, .32);
+  letter-spacing: .04em;
+  box-shadow: none;
+  transition: background .18s ease, transform .18s ease;
 }
-.button.light:hover { filter: brightness(1.08); }
+.button.light:hover { background: #fde047; transform: translateY(-2px); filter: none; }
 .social-links > a { border-bottom-color: var(--line-dark); color: #ffffff; font-size: 15px; }
 .social-links small { font-size: 12px; }
-.social-links > a:hover { color: var(--gold); }
-.social-icon { border-color: rgba(148, 163, 184, .32); color: #facc15; border-radius: 8px; }
+.social-links > a:hover { color: #facc15; }
+.social-icon { border-color: rgba(255, 255, 255, .24); color: #ffffff; border-radius: 8px; }
 .social-icon.is-fill svg { fill: currentColor; stroke: none; width: 18px; height: 18px; }
 
 .site-footer {

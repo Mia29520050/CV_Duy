@@ -48,6 +48,7 @@ function applyLanguage(lang) {
     }
   });
   localStorage.setItem("duy-portfolio-language", selected);
+  window.dispatchEvent(new Event("resize"));
 }
 
 langButton.addEventListener("click", () => applyLanguage(root.lang === "vi" ? "en" : "vi"));
@@ -69,12 +70,33 @@ document.getElementById("year").textContent = new Date().getFullYear();
 
   let ticking = false;
   let lastScrollY = window.scrollY;
+  const navIndicator = document.createElement("span");
+  navIndicator.className = "nav-glass-indicator";
+  navIndicator.setAttribute("aria-hidden", "true");
+  nav.prepend(navIndicator);
+  let stretchTimer = null;
+
+  function moveNavIndicator(activeLink) {
+    if (!activeLink) return;
+    const x = activeLink.offsetLeft;
+    const y = activeLink.offsetTop;
+    const w = activeLink.offsetWidth;
+    const h = activeLink.offsetHeight;
+    navIndicator.style.width = `${w}px`;
+    navIndicator.style.height = `${h}px`;
+    navIndicator.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    navIndicator.classList.add("is-moving");
+    clearTimeout(stretchTimer);
+    stretchTimer = setTimeout(() => navIndicator.classList.remove("is-moving"), 240);
+  }
+
   function setActiveLink(activeLink) {
     links.forEach((link) => {
       const isActive = link === activeLink;
       link.classList.toggle("target-current", isActive);
       link.setAttribute("aria-current", isActive ? "true" : "false");
     });
+    moveNavIndicator(activeLink);
   }
 
   function updateActiveNav() {
