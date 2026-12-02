@@ -359,10 +359,10 @@
     @media (max-width: 560px) {
       .swarm-ruler-top, .swarm-ruler-left { display: none; }
       .swarm-intro-sub { font-size: 11px; max-width: 210px; line-height: 1.45; }
-      .swarm-hud { gap: 6px; padding: 7px 8px 7px 10px; max-width: calc(100vw - 16px); }
+      .swarm-hud { gap: 6px; padding: 7px 10px; max-width: calc(100vw - 16px); }
       .swarm-progress-track { width: 42px; }
-      .swarm-hud-copy { font-size: 9.5px; }
-      .swarm-speed-btn, .swarm-skip-btn { padding: 4px 7px; font-size: 9px; }
+      .swarm-hud-copy { font-size: 10px; }
+      .swarm-toggle-btn, .swarm-speed-btn, .swarm-skip-btn { padding: 6px 11px; font-size: 10px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .swarm-overlay { display: none !important; }
@@ -819,10 +819,27 @@
     hud.hidden = false;
     startFlockLoop();
 
-    // Build visible hero/header elements with the IT-role Swarm cursors, then return cursors to mouse!
+    // Build visible hero/header elements with the IT-role Swarm cursors, then auto-complete remaining sections smoothly!
     const heroBatch = visiblePending();
     if (heroBatch.length) {
       await buildBatch(heroBatch);
+    }
+    if (!complete && pending.length) {
+      window.setTimeout(() => {
+        if (complete || !pending.length) return;
+        pending.splice(0, pending.length).forEach((el) => {
+          el.classList.remove("swarm-pending");
+          el.classList.add("swarm-built");
+        });
+        builtCount = targets.length;
+        updateProgress();
+        finishAll();
+        if (window.innerWidth <= 768) {
+          setCursorsEnabled(false);
+        }
+      }, 350);
+    } else if (complete && window.innerWidth <= 768) {
+      setCursorsEnabled(false);
     }
   }
 
