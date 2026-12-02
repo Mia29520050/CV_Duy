@@ -432,45 +432,61 @@ h1, .section h2, .contact-section h2, .lang-card h3, .experience-row h3, .cabine
   font-style: italic;
 }
 
-/* Contrasting White Stack Strip with SVG Tech Logos */
+/* Full-Width Core Stack Strip */
 .hero-stack-bar {
   grid-column: 1 / -1;
   margin: 0 calc(-1 * clamp(18px, 5vw, 84px));
-  padding: 18px clamp(18px, 5vw, 84px);
+  padding: 20px clamp(18px, 5vw, 84px);
   background: #ffffff;
-  color: #111113;
+  color: #0f172a;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 20px;
-  border-top: 3px solid transparent;
-  border-image: var(--blend-gp) 1;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 3px solid #facc15;
+  border-image: none;
 }
 .stack-bar-label {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .16em;
-  color: var(--purple-deep);
+  display: none;
 }
 .stack-bar-items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 20px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
   align-items: center;
 }
 .stack-chip {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 13px;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 10px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 14px;
   font-weight: 800;
-  letter-spacing: .05em;
-  color: #111113;
+  letter-spacing: .04em;
+  color: #0f172a;
+  white-space: nowrap;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+.stack-chip:hover {
+  transform: translateY(-2px);
+  border-color: #facc15;
+  background: #fefce8;
 }
 .stack-chip i {
-  font-size: 19px;
+  font-size: 26px;
   line-height: 1;
+}
+@media (max-width: 1120px) {
+  .stack-bar-items { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .stack-bar-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stack-chip { font-size: 13px; padding: 10px 8px; }
+  .stack-chip i { font-size: 22px; }
 }
 
 /* 01. ABOUT ME — Crisp White Page + Black Text + Gold-Purple Blend */
