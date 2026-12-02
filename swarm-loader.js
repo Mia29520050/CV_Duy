@@ -276,7 +276,7 @@
       box-shadow: 0 0 0 4px rgba(20, 174, 92, .22);
     }
     .swarm-progress-track {
-      width: 76px;
+      width: 68px;
       height: 4px;
       overflow: hidden;
       border-radius: 99px;
@@ -290,16 +290,21 @@
       background: linear-gradient(90deg, #0d99ff, #7dd3fc);
       transition: width .2s ease;
     }
-    .swarm-speed-btn {
-      padding: 4px 8px;
+    .swarm-toggle-btn, .swarm-speed-btn {
+      padding: 4px 9px;
       border: 1px solid rgba(255, 255, 255, .18);
       border-radius: 999px;
       background: rgba(255, 255, 255, .08);
-      color: #cbd5e1;
+      color: #e2e8f0;
       font: 700 9.5px/1.3 "Be Vietnam Pro", system-ui, sans-serif;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .swarm-speed-btn:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+    .swarm-toggle-btn:hover, .swarm-speed-btn:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+    .swarm-toggle-btn[aria-pressed="false"] {
+      color: #94a3b8;
+      background: rgba(255, 255, 255, .04);
+    }
     .swarm-skip-btn {
       padding: 5px 10px;
       border: 0;
@@ -308,8 +313,14 @@
       color: #fff;
       font: 700 9.5px/1.3 "Be Vietnam Pro", system-ui, sans-serif;
       cursor: pointer;
+      white-space: nowrap;
     }
     .swarm-skip-btn:hover { background: #38bdf8; color: #08101e; }
+    .swarm-overlay.is-complete .swarm-ruler-top { transform: translateY(-20px); opacity: 0; }
+    .swarm-overlay.is-complete .swarm-ruler-left { transform: translateX(-20px); opacity: 0; }
+    .swarm-overlay.is-complete .swarm-progress-track,
+    .swarm-overlay.is-complete .swarm-speed-btn,
+    .swarm-overlay.is-complete .swarm-skip-btn { display: none; }
     .swarm-overlay.is-exiting .swarm-hud,
     .swarm-overlay.is-exiting .swarm-cursor,
     .swarm-overlay.is-exiting .swarm-selection { opacity: 0; }
@@ -351,12 +362,12 @@
     <div class="swarm-hud" aria-live="polite" hidden>
       <div class="swarm-hud-copy" role="status">
         <span class="swarm-pulse"></span>
-        <span id="swarm-status-text"></span>
         <strong id="swarm-progress-text">0%</strong>
       </div>
       <div class="swarm-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <span id="swarm-progress-fill"></span>
       </div>
+      <button id="swarm-toggle" class="swarm-toggle-btn" type="button" aria-pressed="true"></button>
       <button id="swarm-speed" class="swarm-speed-btn" type="button">1×</button>
       <button id="swarm-skip" class="swarm-skip-btn" type="button"></button>
     </div>
@@ -372,10 +383,10 @@
   const introSub = overlay.querySelector("#swarm-intro-sub");
   const introFill = overlay.querySelector("#swarm-intro-fill");
   const hud = overlay.querySelector(".swarm-hud");
-  const statusText = overlay.querySelector("#swarm-status-text");
   const progressText = overlay.querySelector("#swarm-progress-text");
   const progressFill = overlay.querySelector("#swarm-progress-fill");
   const progressTrack = overlay.querySelector(".swarm-progress-track");
+  const toggleButton = overlay.querySelector("#swarm-toggle");
   const speedButton = overlay.querySelector("#swarm-speed");
   const skipButton = overlay.querySelector("#swarm-skip");
 
@@ -393,10 +404,10 @@
   const pending = [...targets];
   let builtCount = 0;
   let speedMultiplier = 1;
+  let cursorsEnabled = true;
   let introActive = true;
   let buildingCount = 0;
   let complete = false;
-  let isDoneState = false;
   let flockRaf = 0;
   let exitTimer = 0;
   let scrollTimer = 0;
@@ -423,17 +434,17 @@
       ? {
           intro: "IT Team • Initializing Portfolio",
           building: "Building section",
-          ready: "Following cursor · Scroll to build",
-          done: "Complete ✓",
           skip: "Skip ✕",
+          hideCursors: "Hide cursors",
+          showCursors: "Show cursors",
           progress: "Page build progress"
         }
       : {
           intro: "Đội ngũ IT • Đang khởi tạo hồ sơ",
           building: "Đang dựng trang",
-          ready: "Đang theo chuột · Cuộn để dựng tiếp",
-          done: "Hoàn tất ✓",
           skip: "Bỏ qua ✕",
+          hideCursors: "Tắt chuột",
+          showCursors: "Bật chuột",
           progress: "Tiến độ dựng trang"
         };
   }
@@ -444,13 +455,8 @@
     progressTrack.setAttribute("aria-label", copy.progress);
     introSub.textContent = copy.intro;
     skipButton.textContent = copy.skip;
-    if (isDoneState) {
-      statusText.textContent = copy.done;
-    } else if (buildingCount > 0) {
-      statusText.textContent = copy.building;
-    } else {
-      statusText.textContent = copy.ready;
-    }
+    toggleButton.textContent = cursorsEnabled ? copy.hideCursors : copy.showCursors;
+    toggleButton.setAttribute("aria-pressed", String(cursorsEnabled));
   }
 
   function getStickyHeaderBottom(element) {
@@ -549,13 +555,13 @@
 
   // Continuous rAF loop: idle IT-role cursors smoothly flock around the user's real mouse!
   function startFlockLoop() {
-    if (flockRaf || complete) return;
+    if (flockRaf || !cursorsEnabled) return;
     function tick(now) {
-      if (complete) {
+      if (!cursorsEnabled) {
         flockRaf = 0;
         return;
       }
-      if (!introActive) {
+      if (!introActive && cursorsEnabled) {
         const t = now * 0.0012;
         for (let i = 0; i < flock.length; i++) {
           const agent = flock[i];
@@ -676,29 +682,20 @@
 
   function finishAll() {
     if (complete) return;
-    isDoneState = true;
-    statusText.textContent = getCopy().done;
+    complete = true;
     guideLine.classList.remove("is-active");
-    clearTimeout(exitTimer);
-    exitTimer = window.setTimeout(() => {
-      overlay.classList.add("is-exiting");
-      exitTimer = window.setTimeout(() => {
-        complete = true;
-        overlay.hidden = true;
-        overlay.classList.remove("is-exiting", "is-splash");
-        document.documentElement.classList.remove("swarm-running");
-        cursorLayer.replaceChildren();
-        frameLayer.replaceChildren();
-        flock.length = 0;
-        cleanupListeners();
-      }, 450);
-    }, 900);
+    overlay.classList.add("is-complete");
+    document.documentElement.classList.remove("swarm-running");
+    frameLayer.replaceChildren();
+    activeFrames.clear();
+    flock.forEach((agent) => { agent.busy = false; });
+    startFlockLoop();
+    // Keep the virtual IT-role cursors following the real mouse + toggle button visible!
   }
 
   async function buildBatch(batch) {
     if (!batch.length || complete) return;
     buildingCount += 1;
-    statusText.textContent = getCopy().building;
 
     const freeAgents = flock.filter((a) => !a.busy);
     const pool = freeAgents.length ? freeAgents : flock;
@@ -723,7 +720,6 @@
       if (!pending.length) {
         finishAll();
       } else {
-        statusText.textContent = getCopy().ready;
         const more = visiblePending();
         if (more.length) buildBatch(more);
       }
@@ -798,28 +794,45 @@
     const heroBatch = visiblePending();
     if (heroBatch.length) {
       await buildBatch(heroBatch);
-    } else {
-      statusText.textContent = getCopy().ready;
     }
   }
 
+  function setCursorsEnabled(enabled) {
+    cursorsEnabled = enabled;
+    cursorLayer.hidden = !enabled;
+    if (enabled) {
+      startFlockLoop();
+    } else if (flockRaf) {
+      window.cancelAnimationFrame(flockRaf);
+      flockRaf = 0;
+    }
+    syncLanguage();
+  }
+
   function revealEverything() {
-    if (complete) return;
-    complete = true;
+    if (complete) {
+      setCursorsEnabled(!cursorsEnabled);
+      return;
+    }
     introActive = false;
     clearTimeout(exitTimer);
     activeAnimations.forEach((animation) => animation.cancel());
-    targets.forEach((element) => element.classList.remove("swarm-pending", "swarm-built"));
+    targets.forEach((element) => {
+      if (!element.classList.contains("swarm-built")) {
+        element.classList.remove("swarm-pending");
+        element.classList.add("swarm-built");
+      }
+    });
+    builtCount = targets.length;
+    updateProgress();
     pending.length = 0;
-    overlay.hidden = true;
+    overlay.hidden = false;
     overlay.classList.remove("is-exiting", "is-splash", "is-fade");
     introBox.hidden = true;
-    document.documentElement.classList.remove("swarm-running");
-    cursorLayer.replaceChildren();
-    frameLayer.replaceChildren();
-    activeFrames.clear();
-    flock.length = 0;
-    cleanupListeners();
+    hud.hidden = false;
+    initFlock();
+    startFlockLoop();
+    finishAll();
   }
 
   function onPointerMove(event) {
@@ -856,6 +869,7 @@
     speedMultiplier = speedMultiplier === 1 ? 2 : speedMultiplier === 2 ? 3 : 1;
     speedButton.textContent = `${speedMultiplier}×`;
   });
+  toggleButton.addEventListener("click", () => setCursorsEnabled(!cursorsEnabled));
 
   targets.forEach((element) => element.classList.add("swarm-pending"));
   syncLanguage();
