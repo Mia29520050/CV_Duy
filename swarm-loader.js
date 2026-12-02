@@ -44,13 +44,14 @@
     .swarm-overlay.is-splash {
       pointer-events: auto;
       background:
-        linear-gradient(rgba(148, 163, 184, .06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, .06) 1px, transparent 1px),
-        radial-gradient(circle at 50% 48%, rgba(64, 93, 168, .22), transparent 55%),
-        #0d121f;
-      background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
+        linear-gradient(rgba(148, 163, 184, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, .05) 1px, transparent 1px),
+        radial-gradient(ellipse 520px 320px at 50% 46%, rgba(250, 204, 21, .10), transparent 65%),
+        radial-gradient(ellipse 680px 420px at 50% 52%, rgba(99, 102, 241, .14), transparent 70%),
+        #0b0d13;
+      background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%, 100% 100%;
       opacity: 1;
-      transition: opacity .5s ease;
+      transition: opacity .5s cubic-bezier(.22, 1, .36, 1);
     }
     .swarm-overlay.is-splash.is-fade { opacity: 0; pointer-events: none; }
     .swarm-frame-layer, .swarm-cursor-layer {
@@ -168,72 +169,81 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, .28);
       white-space: nowrap;
     }
-    /* Centered Phusa-style Intro Splash */
+    /* Centered Studio Developer Boot Card */
     .swarm-intro[hidden] { display: none; }
     .swarm-intro {
       position: fixed;
-      inset: 0;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
       z-index: 6;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
+      min-width: min(320px, calc(100vw - 40px));
+      padding: 28px 34px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(15, 18, 28, .86);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .12);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       text-align: center;
-      color: #eef2ff;
-      transition: opacity .45s ease, transform .45s ease;
+      color: #f8fafc;
+      transition: opacity .42s ease, transform .42s cubic-bezier(.22, 1, .36, 1);
     }
     .swarm-intro.is-leaving {
       opacity: 0;
-      transform: scale(.94);
+      transform: translate(-50%, -54%) scale(.96);
     }
-    .swarm-intro-badge {
-      width: 72px;
-      height: 72px;
-      border-radius: 20px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(255, 255, 255, .18);
-      background: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .04));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 18px 44px rgba(0, 0, 0, .45);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+    .swarm-intro-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: .14em;
+      color: #94a3b8;
     }
     .swarm-intro-emblem {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, #2563eb, #0d99ff);
-      color: #fff;
-      font: 800 16px/1 "Be Vietnam Pro", system-ui, sans-serif;
-      letter-spacing: -.04em;
-      box-shadow: 0 0 24px rgba(13, 153, 255, .55);
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .14);
+      color: #ffffff;
+      font: 800 14px/1 "Be Vietnam Pro", system-ui, sans-serif;
+      letter-spacing: -.02em;
+    }
+    .swarm-intro-emblem i {
+      font-style: normal;
+      color: #facc15;
     }
     .swarm-intro-pct {
-      font: 800 28px/1 "Be Vietnam Pro", system-ui, sans-serif;
+      font: 800 48px/1 "Be Vietnam Pro", system-ui, sans-serif;
       font-variant-numeric: tabular-nums;
-      color: #93c5fd;
+      letter-spacing: -.04em;
+      color: #facc15;
     }
     .swarm-intro-sub {
-      font: 500 12px/1.4 "Be Vietnam Pro", system-ui, sans-serif;
-      color: #94a3b8;
-      letter-spacing: .04em;
+      font: 500 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #cbd5e1;
+      letter-spacing: .02em;
     }
     .swarm-intro-track {
-      width: 180px;
-      height: 4px;
+      width: 100%;
+      height: 2px;
+      margin-top: 4px;
       overflow: hidden;
       border-radius: 999px;
-      background: rgba(255, 255, 255, .12);
+      background: rgba(255, 255, 255, .1);
     }
     .swarm-intro-track > span {
       display: block;
       width: 0;
       height: 100%;
       border-radius: inherit;
-      background: linear-gradient(90deg, #0d99ff, #7dd3fc);
+      background: linear-gradient(90deg, #facc15, #22d3ee);
       transition: width .08s linear;
     }
     /* Floating glass control bar */
@@ -373,7 +383,7 @@
     <div class="swarm-frame-layer" aria-hidden="true"></div>
     <div class="swarm-cursor-layer" aria-hidden="true"></div>
     <div class="swarm-intro" role="dialog" aria-live="polite" hidden>
-      <div class="swarm-intro-badge"><span class="swarm-intro-emblem">LD</span></div>
+      <div class="swarm-intro-head"><span class="swarm-intro-emblem">LD<i>.</i></span><span>DUY.DEV // BOOT</span></div>
       <strong id="swarm-intro-pct" class="swarm-intro-pct">0%</strong>
       <div id="swarm-intro-sub" class="swarm-intro-sub"></div>
       <div class="swarm-intro-track"><span id="swarm-intro-fill"></span></div>
