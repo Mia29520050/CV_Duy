@@ -136,8 +136,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
         const target = document.querySelector(href);
         if (target) {
           event.preventDefault();
-          const headerHeight = header ? header.getBoundingClientRect().height : 84;
-          const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - headerHeight);
+          const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top);
           window.scrollTo({ top, behavior: "smooth" });
           if (history.replaceState) history.replaceState(null, "", href);
         }

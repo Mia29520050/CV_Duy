@@ -26,7 +26,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 84px;
+  scroll-padding-top: 0;
 }
 
 body {
@@ -276,12 +276,19 @@ h1, .section h2, .contact-section h2, .lang-card h3, .experience-row h3, .cabine
   transform: translateY(-1px);
 }
 
-/* Full-Page Section Sizing */
+/* Full-Page Section Sizing (100svh per section on desktop) */
 .hero,
-.section,
+.section {
+  min-height: 100svh;
+  padding: 94px clamp(18px, 5vw, 84px) 52px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-bottom: 1px solid var(--line-dark);
+}
 .contact-section {
-  min-height: calc(100svh - 84px);
-  padding: clamp(44px, 5vw, 72px) clamp(18px, 5vw, 84px);
+  min-height: 76svh;
+  padding: 94px clamp(18px, 5vw, 84px) 56px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -289,7 +296,7 @@ h1, .section h2, .contact-section h2, .lang-card h3, .experience-row h3, .cabine
 }
 
 #overview, #skills, #projects, #experience, #contact {
-  scroll-margin-top: 84px;
+  scroll-margin-top: 0;
 }
 
 /* Kill stray decorative circles from legacy stylesheets */
