@@ -9,7 +9,7 @@
 
   // Auto-tag CV introduction and scroll sections when present.
   document.querySelectorAll(
-    "#overview > .section-label, #overview .section-main > *, #overview .quick-spec > *"
+    "#overview > .section-label, #overview .section-main > *, #overview .about-photo, #overview .quick-spec > *"
   ).forEach((element, index) => {
     if (!element.hasAttribute("data-swarm-target")) {
       element.setAttribute("data-swarm-target", `overview-${index + 1}`);

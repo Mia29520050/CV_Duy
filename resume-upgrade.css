@@ -175,3 +175,28 @@ body{font-size:16px}
 .footer-identity p,.footer-column a,.footer-heading,.footer-school span,.footer-bottom{font-size:11px}
 @media(max-width:1120px){.site-header nav a{font-size:10.5px}}
 @media(max-width:720px){.site-header nav a{font-size:10px}.experience-detail h3{font-size:19px}.experience-detail>p:not(.micro-label),.project-copy>p,.small-project>p{font-size:13px}.quick-spec-cta>b{font-size:11.5px}.footer-bottom{font-size:9.5px}}
+
+/* Rubric-aligned Hero IT chips, Bilingual About, Language Cards & Process Steps */
+.hero-tech-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.hero-tech-chips span{padding:4px 8px;border-radius:999px;border:1px solid rgba(168,186,255,.28);background:rgba(168,186,255,.1);color:#dbe4ff;font-size:9.5px;font-weight:700;letter-spacing:.06em}
+.about-bilingual{display:grid;gap:14px;margin-top:6px}
+.about-lang-block{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:color-mix(in oklab,var(--surface),transparent 25%)}
+.about-lang-block p{margin:8px 0 0;font-size:14.5px;line-height:1.78;color:var(--ink)}
+.lang-pill{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:9.5px;font-weight:800;letter-spacing:.12em}
+.about-side{display:grid;gap:18px;align-content:start}
+.about-photo{margin:0;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+.about-photo img{display:block;width:100%;height:240px;object-fit:cover;object-position:50% 22%}
+.about-photo figcaption{padding:9px 13px;font-size:11px;color:var(--muted);border-top:1px solid var(--line)}
+.lang-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}
+.lang-card{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:grid;gap:10px;align-content:start}
+.lang-card.lang-primary{border-color:color-mix(in oklab,var(--accent),transparent 45%);box-shadow:0 8px 24px color-mix(in oklab,var(--accent),transparent 90%)}
+.lang-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lang-rank{font-size:9.5px;font-weight:800;letter-spacing:.12em;color:var(--muted)}
+.lang-card h3{margin:0;font-size:21px;font-weight:700;letter-spacing:-.025em}
+.lang-card p{margin:0;font-size:14px;color:var(--muted);line-height:1.7}
+.lang-proof{padding-top:10px;border-top:1px solid var(--line);font-size:12px;font-weight:600;color:var(--accent)}
+.process-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.process-steps>div{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:color-mix(in oklab,var(--surface),transparent 30%)}
+.process-steps b{display:block;font-size:10px;letter-spacing:.08em;color:var(--accent);text-transform:uppercase;margin-bottom:3px}
+.process-steps span{display:block;font-size:11.5px;line-height:1.45;color:var(--muted)}
+@media(max-width:860px){.lang-grid,.process-steps{grid-template-columns:1fr}}
