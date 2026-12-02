@@ -146,20 +146,21 @@ document.getElementById("year").textContent = new Date().getFullYear();
 })();
 
 (() => {
-  document.querySelectorAll(".cabinet-toggle").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const drawerId = btn.getAttribute("aria-controls");
-      const drawer = drawerId ? document.getElementById(drawerId) : null;
-      const card = btn.closest(".cabinet-card");
-      if (!drawer || !card) return;
-      const isOpen = btn.getAttribute("aria-expanded") === "true";
-      const next = !isOpen;
-      btn.setAttribute("aria-expanded", String(next));
-      drawer.hidden = !next;
-      card.classList.toggle("is-open", next);
-      const label = btn.querySelector("span");
-      const lang = root.lang === "en" ? "en" : "vi";
-      if (label) label.textContent = translations[lang][next ? "drawerClose" : "drawerOpen"];
+  const tabs = document.querySelectorAll("[data-project-tab]");
+  const panels = document.querySelectorAll("[data-project-panel]");
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.getAttribute("data-project-tab");
+      tabs.forEach((t) => {
+        const active = t.getAttribute("data-project-tab") === target;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      panels.forEach((p) => {
+        const active = p.getAttribute("data-project-panel") === target;
+        p.classList.toggle("is-active", active);
+        p.hidden = !active;
+      });
     });
   });
 })();
