@@ -321,6 +321,25 @@
     .swarm-overlay.is-complete .swarm-progress-track,
     .swarm-overlay.is-complete .swarm-speed-btn,
     .swarm-overlay.is-complete .swarm-skip-btn { display: none; }
+    .swarm-overlay.is-complete .swarm-hud {
+      top: 96px;
+      bottom: auto;
+      left: auto;
+      right: 16px;
+      transform: none;
+      padding: 6px 10px;
+      gap: 8px;
+      opacity: .9;
+    }
+    .swarm-overlay.is-complete .swarm-hud:hover { opacity: 1; }
+    .swarm-overlay.is-complete .swarm-hud-copy span { display: none; }
+    @media (max-width: 960px) {
+      .swarm-overlay.is-complete .swarm-hud {
+        top: auto;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        right: 12px;
+      }
+    }
     .swarm-overlay.is-exiting .swarm-hud,
     .swarm-overlay.is-exiting .swarm-cursor,
     .swarm-overlay.is-exiting .swarm-selection { opacity: 0; }
