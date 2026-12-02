@@ -101,15 +101,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
 
   function updateActiveNav() {
     ticking = false;
-    const currentY = window.scrollY;
-    if (header) {
-      if (currentY > 140 && currentY > lastScrollY + 6) {
-        header.classList.add("is-hidden");
-      } else if (currentY < lastScrollY - 4 || currentY <= 120) {
-        header.classList.remove("is-hidden");
-      }
-    }
-    lastScrollY = currentY;
+    if (header) header.classList.remove("is-hidden");
     const headerHeight = header ? header.getBoundingClientRect().height : 80;
     const referenceY = Math.max(headerHeight + 48, window.innerHeight * 0.28);
     const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
