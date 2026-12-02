@@ -351,14 +351,20 @@ h1, .section h2, .contact-section h2, .lang-card h3, .experience-row h3, .cabine
   font-weight: 800;
 }
 .hero-typing {
-  margin: 0 0 16px;
+  margin: 0 0 18px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: #e2e8f0;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: rgba(250, 204, 21, .08);
+  border: 1px solid rgba(250, 204, 21, .32);
+  border-left: 3px solid #facc15;
+  color: #ffffff;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: clamp(14.5px, 1.2vw, 16.5px);
+  font-weight: 700;
+  letter-spacing: .01em;
 }
 .typing-prefix { color: #facc15; font-weight: 800; }
 .typing-caret {
